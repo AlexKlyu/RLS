@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=108335923', 'ym');
+
+        ym(108335923, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/108335923" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <title>rocketlauncher.space — орбитальная лаборатория</title>
+    <meta name="description" content="Задача трёх тел Земля–Луна в браузере: 3D-симулятор траекторий, карта хаоса из миллиона кораблей и препринт о гравитационном манёвре на малой тяге. The Earth–Moon three-body problem in your browser: a 3D trajectory simulator, a chaos map of a million ships and a preprint on low-thrust gravity assists.">
+    <link rel="canonical" href="https://rocketlauncher.space/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Орбитальная лаборатория — rocketlauncher.space">
+    <meta property="og:description" content="Симуляторы и исследования по небесной механике и космической баллистике. Всё работает прямо в браузере.">
+    <meta property="og:url" content="https://rocketlauncher.space/">
+    <meta property="og:locale" content="ru_RU">
+    <meta name="theme-color" content="#f4f3fa">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600&display=swap">
+
+    <script>
+        // Язык выбирается до отрисовки страницы: ?lang=, затем прошлый выбор
+        // (общий с симулятором CR3BP и «Миллионом кораблей»), затем язык браузера, затем часовой пояс.
+        (function () {
+            const attempt = f => { try { return f(); } catch (e) { return null; } };
+            const ok = l => l === 'ru' || l === 'en';
+            let lang = attempt(() => new URL(location.href).searchParams.get('lang'));
+            if (!ok(lang)) lang = attempt(() => localStorage.getItem('cr3bp_lang'));
+            if (!ok(lang)) lang = attempt(() => localStorage.getItem('ships-lang'));
+            if (!ok(lang)) {
+                for (const tag of navigator.languages || [navigator.language || '']) {
+                    const code = String(tag).slice(0, 2).toLowerCase();
+                    if (ok(code)) { lang = code; break; }
+                }
+            }
+            if (!ok(lang)) {
+                const zone = attempt(() => Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+                lang = /^(Europe\/(Moscow|Kaliningrad|Samara|Saratov|Volgograd|Astrakhan|Ulyanovsk|Kirov)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Novokuznetsk|Barnaul|Tomsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Ust-Nera|Vladivostok|Srednekolymsk|Magadan|Sakhalin|Kamchatka|Anadyr))$/.test(zone) ? 'ru' : 'en';
+            }
+            document.documentElement.lang = lang;
+        })();
+    </script>
+
+    <style>
+        /* Единый дизайн rocketlauncher.space: бумага, чернила и по одному цвету на проект.
+           CR3BP синий, Миллион кораблей красный, препринт чернильный. */
+        :root {
+            color-scheme: light;
+            --ink: #0c0a1f;
+            --ink-button: #35315a;
+            --ink-soft: #c3bfdc;
+            --paper: #f4f3fa;
+            --button: #e3e0f2;
+            --button-hover: #d3ceea;
+            --soft: #514d6b;
+            --line: #d3ceea;
+            --blue: #1238c9;
+            --blue-hover: #2f55e6;
+            --red: #ff5a45;
+            --red-hover: #ff7b69;
+            --red-text: #c32d1b;
+            --yellow: #ffc629;
+            --heading: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+            --text: 'Sofia Sans', system-ui, sans-serif;
+        }
+        html[lang='ru'] [lang='en'],
+        html[lang='en'] [lang='ru'] { display: none !important; }
+        * { box-sizing: border-box; min-width: 0; }
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font: 17px/1.35 var(--text);
+        }
+        h1 { font: 800 112px/0.84 var(--heading); letter-spacing: -0.01em; margin: 0; }
+        h2 { font: 800 52px/0.9 var(--heading); letter-spacing: -0.01em; margin: 0; }
+        h3 { font-size: 17px; line-height: 1.35; font-weight: 600; margin: 0 0 8px; }
+        p { margin: 0; }
+        a { color: var(--ink); }
+        a:hover { color: var(--blue); }
+        :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+        .hint { color: var(--soft); }
+
+        button, .button {
+            font: 600 16px/20px var(--text);
+            color: var(--ink);
+            background: var(--button);
+            border: 0;
+            border-radius: 24px;
+            min-height: 48px;
+            padding: 14px 20px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        button:hover, .button:hover { background: var(--button-hover); color: var(--ink); }
+        .round { width: 48px; padding: 0; justify-content: center; flex: none; }
+        .icon {
+            width: 20px; height: 20px; display: block; fill: none; stroke: currentColor;
+            stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none;
+        }
+
+        /* ---------- Шапка ---------- */
+        .page { max-width: 1200px; margin: 0 auto; padding: 14px 24px 48px; }
+        .site-header {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .site-name { font: 800 26px/44px var(--heading); text-decoration: none; }
+
+        .hero { padding: 56px 0 48px; display: grid; gap: 24px; }
+        .hero .lead { max-width: 640px; font-size: 21px; line-height: 1.35; }
+
+        /* ---------- Проекты ---------- */
+        .projects {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+        }
+        .card {
+            position: relative;
+            border-radius: 24px;
+            background: var(--ink);
+            color: #fff;
+            padding: 28px;
+            display: flex; flex-direction: column; gap: 18px;
+            min-height: 420px;
+            overflow: hidden;
+        }
+        .card .thumb {
+            width: 96px; height: 96px; border-radius: 20px; display: block;
+            object-fit: cover; background: #000;
+        }
+        .card .tag {
+            font-weight: 600; font-size: 15px; color: var(--ink-soft);
+            text-transform: uppercase; letter-spacing: 0.06em;
+        }
+        .card h2 { margin-top: auto; }
+        .card p { color: var(--ink-soft); max-width: 460px; }
+        .card .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .card :focus-visible { outline-color: #fff; }
+        .card .open { color: #fff; }
+        .card.blue .open { background: var(--blue); }
+        .card.blue .open:hover { background: var(--blue-hover); }
+        .card.red .open { background: var(--red); color: var(--ink); }
+        .card.red .open:hover { background: var(--red-hover); }
+        .card .stretch::after { content: ''; position: absolute; inset: 0; border-radius: 24px; }
+        .card.blue::before, .card.red::before {
+            content: ''; position: absolute; right: -120px; top: -120px;
+            width: 320px; height: 320px; border-radius: 50%; opacity: 0.22;
+            pointer-events: none;
+        }
+        .card.blue::before { background: var(--blue); }
+        .card.red::before { background: var(--red); }
+
+        /* ---------- Препринт ---------- */
+        .paper {
+            margin-top: 20px;
+            border-radius: 24px;
+            background: #fff;
+            padding: 36px 28px;
+        }
+        .paper .tag {
+            font-weight: 600; font-size: 15px; color: var(--soft);
+            text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px;
+        }
+        .paper h2 { font-size: 64px; margin-bottom: 14px; max-width: 900px; }
+        .paper .author { font-weight: 600; margin-bottom: 28px; }
+        .paper .abstract { max-width: 760px; }
+        .paper .abstract p { line-height: 1.5; margin-bottom: 24px; }
+        .formula { font-family: 'Times New Roman', Georgia, serif; font-style: italic; white-space: nowrap; }
+        .main-action { background: var(--ink); color: #fff; }
+        .main-action:hover { background: var(--ink-button); color: #fff; }
+
+        /* ---------- Численные эксперименты ---------- */
+        .experiments {
+            margin-top: 20px;
+            border-radius: 24px;
+            background: #fff;
+            padding: 36px 28px;
+            display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: end;
+        }
+        .experiments .tag {
+            font-weight: 600; font-size: 15px; color: var(--blue);
+            text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px;
+        }
+        .experiments h2 { margin-bottom: 14px; }
+        .experiments p.hint { max-width: 640px; line-height: 1.5; }
+        .experiments .open { background: var(--blue); color: #fff; }
+        .experiments .open:hover { background: var(--blue-hover); color: #fff; }
+
+
+        @media (max-width: 1000px) {
+            h1 { font-size: 88px; }
+        }
+        @media (max-width: 760px) {
+            .page { padding: 10px 16px 32px; }
+            h1 { font-size: 64px; }
+            h2 { font-size: 44px; }
+            .paper h2 { font-size: 44px; }
+            .hero { padding: 32px 0 32px; }
+            .hero .lead { font-size: 18px; }
+            .projects { grid-template-columns: minmax(0, 1fr); }
+            .card { min-height: 0; padding: 24px; }
+            .card h2 { margin-top: 12px; }
+            .paper { padding: 28px 20px; }
+            .experiments { padding: 28px 20px; grid-template-columns: minmax(0, 1fr); }
+            .site-name { font-size: 21px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header class="site-header">
+        <a class="site-name" href="./" aria-current="page">rocketlauncher.space</a>
+        <button id="lang" class="round" type="button"></button>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>
+                <span lang="ru">Орбитальная<br>лаборатория</span>
+                <span lang="en">Orbital<br>lab</span>
+            </h1>
+            <p class="lead hint">
+                <span lang="ru">Симуляторы и исследования по небесной механике и космической баллистике. Всё работает прямо в браузере.</span>
+                <span lang="en">Simulators and research in celestial mechanics and astrodynamics. Everything runs right in your browser.</span>
+            </p>
+        </section>
+
+        <section class="projects" aria-label="Проекты / Projects">
+            <article class="card blue">
+                <img class="thumb" src="data:image/jpeg;base64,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" alt="">
+                <span class="tag"><span lang="ru">3D-симулятор</span><span lang="en">3D simulator</span></span>
+                <h2>CR3BP</h2>
+                <p>
+                    <span lang="ru">Траектории космического аппарата в круговой ограниченной задаче трёх тел Земля–Луна. Задайте начальные условия и тягу, сравните методы интегрирования и посмотрите полёт в реальном времени.</span>
+                    <span lang="en">Spacecraft trajectories in the circular restricted three-body problem of the Earth and the Moon. Set initial conditions and thrust, compare integrators and watch the flight in real time.</span>
+                </p>
+                <div class="actions">
+                    <a class="button open stretch" data-lang-link href="cr3bp.html">
+                        <span lang="ru">Открыть симулятор</span><span lang="en">Open the simulator</span>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+                </div>
+            </article>
+
+            <article class="card red">
+                <img class="thumb" src="data:image/jpeg;base64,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" alt="">
+                <span class="tag"><span lang="ru">Карта хаоса</span><span lang="en">Chaos map</span></span>
+                <h2><span lang="ru">Миллион кораблей</span><span lang="en">A million ships</span></h2>
+                <p>
+                    <span lang="ru">Каждый пиксель — отдельный корабль у Земли и Луны. Видеокарта считает судьбу каждого: упал на Землю, на Луну, улетел или остался. Приближайте фрактал и запускайте корабли с двойником.</span>
+                    <span lang="en">Every pixel is a ship released near the Earth and the Moon. Your GPU computes the fate of each one: Earth, Moon, escape or capture. Zoom into the fractal and launch ships with a twin.</span>
+                </p>
+                <div class="actions">
+                    <a class="button open stretch" data-lang-link href="millionships.html">
+                        <span lang="ru">Открыть карту</span><span lang="en">Open the map</span>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+                </div>
+            </article>
+        </section>
+
+        <section class="experiments" aria-labelledby="experiments-title">
+            <div>
+                <p class="tag">CR3BP · <span lang="ru">Исследование</span><span lang="en">Research</span></p>
+                <h2 id="experiments-title"><span lang="ru">Численные эксперименты</span><span lang="en">Numerical experiments</span></h2>
+                <p class="hint">
+                    <span lang="ru">Семь экспериментов проверяют модель задачи трёх тел и точность интеграторов: дрейф интеграла Якоби, сходимость, точки Лагранжа, гало-орбита, свободный возврат, хаос у L1 и малая тяга.</span>
+                    <span lang="en">Seven experiments validate the three-body model and the integrators: Jacobi integral drift, convergence, Lagrange points, halo orbit, free return, chaos near L1 and low thrust.</span>
+                </p>
+            </div>
+            <a class="button open" data-lang-link href="experiments.html">
+                <span lang="ru">Смотреть результаты</span><span lang="en">See the results</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+        </section>
+
+        <article class="paper" aria-labelledby="paper-title">
+            <p class="tag"><span lang="ru">Препринт</span><span lang="en">Preprint</span></p>
+            <h2 id="paper-title">
+                <span lang="ru">Эффективность низкотягового гравитационного манёвра</span>
+                <span lang="en">Efficiency of Low-Thrust Gravity Assist</span>
+            </h2>
+            <p class="author"><span lang="ru">А. В. Ключников</span><span lang="en">A. V. Kliuchnikov</span></p>
+
+            <div class="abstract" lang="ru">
+                <h3>Аннотация</h3>
+                <p>Рассматривается задача о гиперболическом пролёте планеты космическим аппаратом с двигателем малой тяги. Методом теории возмущений первого порядка получена формула для эффективности манёвра — отношения прироста орбитальной энергии при непрерывной тяге к приросту при импульсном манёвре Оберта с тем же суммарным <span class="formula">Δv</span>. Показано, что эффективность <span class="formula">η = ⟨v⟩/v<sub>p</sub></span> — отношение средней скорости на участке тяги к скорости в перицентре — является универсальной функцией двух безразмерных параметров: <span class="formula">κ = v<sub>∞</sub><sup>2</sup>/v<sub>p</sub><sup>2</sup></span> (форма гиперболы) и <span class="formula">λ = R<sub>t</sub>/r<sub>p</sub></span> (размер зоны тяги). Результат представляет собой явное отношение определённых интегралов (формула в квадратурах), вычисляемых с машинной точностью; он не зависит от планеты, двигателя и массы аппарата, а его погрешность составляет <span class="formula">O(ε<sup>2</sup>)</span>, где <span class="formula">ε = Δv/v<sub>p</sub> ≪ 1</span>. Формула верифицирована численным интегрированием полных уравнений движения в диапазоне <span class="formula">κ ∈ [0,01; 0,8]</span>, <span class="formula">λ ∈ [5; 30]</span>, <span class="formula">ε ∈ [10<sup>−4</sup>; 5 × 10<sup>−2</sup>]</span>; ошибка убывает линейно по <span class="formula">ε</span> во всех случаях. Для типичного пролёта Юпитера с ионным двигателем (<span class="formula">κ ≈ 0,01</span>, <span class="formula">λ = 10</span>) эффективность составляет <span class="formula">η ≈ 0,48</span>, то есть непрерывная тяга даёт лишь 48% энергетического выигрыша по сравнению с импульсным манёвром.</p>
+                <a class="button main-action" href="LTGA_ru.pdf" type="application/pdf">
+                    Скачать PDF
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+                </a>
+            </div>
+
+            <div class="abstract" lang="en">
+                <h3>Abstract</h3>
+                <p>The problem of a hyperbolic planetary flyby by a spacecraft equipped with a low-thrust engine is considered. Using first-order perturbation theory, an analytical formula for the maneuver efficiency is derived — the ratio of the orbital energy gain under continuous thrust to the gain from an impulsive Oberth maneuver with the same total <span class="formula">Δv</span>. It is shown that the efficiency <span class="formula">η = ⟨v⟩/v<sub>p</sub></span> — the ratio of the time-averaged velocity along the thrust arc to the periapsis velocity — is a universal function of two dimensionless parameters: <span class="formula">κ = v<sub>∞</sub><sup>2</sup>/v<sub>p</sub><sup>2</sup></span> (hyperbola shape) and <span class="formula">λ = R<sub>t</sub>/r<sub>p</sub></span> (thrust zone size). The formula is independent of the planet, engine type, and spacecraft mass; its accuracy is <span class="formula">O(ε<sup>2</sup>)</span>, where <span class="formula">ε = Δv/v<sub>p</sub> ≪ 1</span>. The result is verified by numerical integration of the full equations of motion.</p>
+                <a class="button main-action" href="LTGA_en.pdf" type="application/pdf">
+                    Download PDF
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+                </a>
+            </div>
+        </article>
+
+    </main>
+
+</div>
+
+<script>
+    (function () {
+        'use strict';
+        const attempt = f => { try { return f(); } catch (e) { return null; } };
+        const root = document.documentElement;
+
+        function apply() {
+            const lang = root.lang;
+            // На кнопке написан язык, на который она переключит
+            const button = document.getElementById('lang');
+            button.textContent = lang === 'ru' ? 'EN' : 'RU';
+            button.setAttribute('aria-label', lang === 'ru' ? 'English version' : 'Русская версия');
+            document.title = lang === 'ru'
+                ? 'rocketlauncher.space — орбитальная лаборатория'
+                : 'rocketlauncher.space — orbital lab';
+            document.querySelector('meta[property="og:locale"]').content = lang === 'ru' ? 'ru_RU' : 'en_US';
+            // Симулятор понимает ?lang=, поэтому язык передаётся и в ссылках на проекты
+            document.querySelectorAll('[data-lang-link]').forEach(a => {
+                const url = new URL(a.getAttribute('href'), location.href);
+                url.searchParams.set('lang', lang);
+                a.href = url.href;
+            });
+        }
+
+        document.getElementById('lang').addEventListener('click', () => {
+            const lang = root.lang === 'ru' ? 'en' : 'ru';
+            root.lang = lang;
+            // Выбор общий с симулятором CR3BP и «Миллионом кораблей»
+            attempt(() => localStorage.setItem('cr3bp_lang', lang));
+            attempt(() => localStorage.setItem('ships-lang', lang));
+            attempt(() => {
+                const url = new URL(location.href);
+                url.searchParams.set('lang', lang);
+                history.replaceState(null, '', url);
+            });
+            apply();
+        });
+        apply();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,4632 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Миллион кораблей</title>
+    <meta
+      name="claude:search"
+      content="Интерактивная карта хаоса в ограниченной задаче трёх тел, на русском и английском (interactive CR3BP chaos map). Каждый пиксель — отдельный корабль, WebGL считает его судьбу: упал на Землю, упал на Луну, улетел или остался. Можно приближать фрактал, менять скорость, запускать корабль с двойником, смотреть сечение Пуанкаре. Есть экскурсия по красивым местам, системы из двух, трёх и четырёх звёзд, инструкция с физикой."
+    />
+    <meta
+      name="description"
+      content="Every pixel is a ship released near the Earth and the Moon. An interactive chaos map of the restricted three-body problem, computed live on your GPU."
+    />
+    <meta property="og:title" content="A Million Ships" />
+    <meta
+      property="og:description"
+      content="Every pixel is a ship released near the Earth and the Moon. An interactive chaos map of the restricted three-body problem."
+    />
+    <meta name="theme-color" content="#f4f3fa" />
+    <link
+      rel="icon"
+      type="image/jpeg"
+      href="data:image/jpeg;base64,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"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600&display=swap"
+    />
+    <script>
+      // Язык выбирается до отрисовки страницы: сохранённый или язык браузера.
+      {
+        let language = null;
+        try {
+          language = localStorage.getItem('ships-lang');
+        } catch (error) {}
+        if (language !== 'ru' && language !== 'en') {
+          language = /^ru/i.test(navigator.language) ? 'ru' : 'en';
+        }
+        document.documentElement.lang = language;
+      }
+    </script>
+    <style>
+      /* ---------- Общее: цвета, шрифты, кнопки ---------- */
+      /* Единый дизайн rocketlauncher.space: бумага, чернила и по одному цвету на проект.
+   Миллион кораблей красный, Первый свет жёлтый, MySea синий. */
+      :root {
+        color-scheme: light;
+        --ink: #0c0a1f;
+        --paper: #f4f3fa;
+        --button: #e3e0f2;
+        --button-hover: #d3ceea;
+        --soft: #514d6b;
+        --line: #d3ceea;
+        --red: #ff5a45;
+        --red-text: #c32d1b;
+        --blue: #1238c9;
+        --heading: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+        --text: 'Sofia Sans', system-ui, sans-serif;
+      }
+      html[lang='ru'] [lang='en'],
+      html[lang='en'] [lang='ru'] {
+        display: none !important;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 17px/1.35 var(--text);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        overflow: hidden;
+      }
+      h1,
+      .big-title {
+        font: 800 78px/0.84 var(--heading);
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+      h2 {
+        font-size: 17px;
+        font-weight: 600;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 0;
+      }
+      a {
+        color: var(--ink);
+      }
+      a:hover {
+        color: var(--blue);
+      }
+      button {
+        font: 600 17px/24px var(--text);
+        color: var(--ink);
+        background: var(--button);
+        border: 0;
+        border-radius: 24px;
+        min-height: 48px;
+        padding: 10px 20px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--button-hover);
+      }
+      button[aria-pressed='true'],
+      .main-action {
+        background: var(--ink);
+        color: #fff;
+      }
+      button[aria-pressed='true']:hover,
+      .main-action:hover {
+        background: #35315a;
+      }
+      .round {
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        font-size: 26px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      /* ---------- Карта и кнопки над ней ---------- */
+      #map {
+        position: relative;
+        background: var(--ink);
+        overflow: hidden;
+        height: 100%;
+      }
+      #map canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #overlay {
+        touch-action: none;
+        cursor: crosshair;
+      }
+      #overlay:focus-visible {
+        outline-offset: -4px;
+        outline-color: #fff;
+      }
+      #tools,
+      #zoom {
+        position: absolute;
+        bottom: 20px;
+        display: flex;
+        gap: 8px;
+      }
+      #tools {
+        left: 20px;
+        right: 196px;
+        flex-wrap: wrap;
+        pointer-events: none;
+      }
+      #tools button {
+        pointer-events: auto;
+      }
+      #zoom {
+        right: 20px;
+      }
+      #map button:not(.main-action, [aria-pressed='true']) {
+        background: #fff;
+      }
+      #map button:not(.main-action, [aria-pressed='true']):hover {
+        background: var(--button);
+      }
+      #progress {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 5px;
+        background: var(--red);
+        width: 0;
+      }
+      #note {
+        position: absolute;
+        left: 20px;
+        top: 20px;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 24px;
+        padding: 12px 20px;
+        max-width: calc(100% - 40px);
+      }
+      #note:empty {
+        display: none;
+      }
+
+      /* ---------- Подпись экскурсии ---------- */
+      #tour {
+        display: none;
+        background: var(--ink);
+        color: #fff;
+        padding: 24px clamp(20px, 3vw, 40px);
+        gap: 14px 40px;
+        min-height: 196px;
+        align-items: center;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      #tour h2 {
+        font: 800 clamp(48px, 5.4vw, 72px)/0.84 var(--heading);
+        letter-spacing: -0.01em;
+        margin: 0 0 12px;
+      }
+      #tour p {
+        max-width: 80ch;
+      }
+      #tour .equation {
+        background: none;
+        padding: 0;
+        margin: 8px 0 0;
+        font-size: 26px;
+        line-height: 1.2;
+      }
+      #tour-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      #tour-buttons button:not([aria-pressed='true']) {
+        background: #35315a;
+        color: #fff;
+      }
+      #tour-buttons button:not([aria-pressed='true']):hover {
+        background: #4a4579;
+      }
+      #tour-buttons button[aria-pressed='true'] {
+        background: #fff;
+        color: var(--ink);
+      }
+      #tour-buttons button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      #tour-buttons #tour-next {
+        background: var(--red);
+        color: var(--ink);
+        padding-inline: 26px;
+      }
+      #tour-buttons #tour-next:hover {
+        background: #ff7b69;
+      }
+      #tour-counter {
+        white-space: nowrap;
+        padding-inline: 6px;
+      }
+      .tour {
+        grid-template: minmax(0, 1fr) auto/minmax(0, 1fr) !important;
+      }
+      .tour aside,
+      .tour #tools,
+      .tour #zoom {
+        display: none;
+      }
+      .tour #tour {
+        display: grid;
+      }
+      @media (max-width: 1000px) {
+        #tour {
+          grid-template-columns: minmax(0, 1fr);
+          padding-block: 20px 16px;
+          min-height: 270px;
+          align-content: space-between;
+        }
+        #tour-exit {
+          margin-left: auto;
+        }
+      }
+      @media (max-width: 480px) {
+        #tour {
+          min-height: 352px;
+        }
+        #tour h2 {
+          font-size: 44px;
+        }
+        #tour p {
+          font-size: 16px;
+        }
+      }
+
+      /* ---------- Боковая панель ---------- */
+      aside {
+        overflow-y: auto;
+        padding: 14px 24px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        height: 100%;
+      }
+      .site-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: -10px;
+      }
+      .site-name {
+        font: 800 26px/44px var(--heading);
+        text-decoration: none;
+      }
+
+      .title-row {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .title-row button {
+        flex: none;
+        width: 48px;
+        padding: 0;
+      }
+      aside button {
+        font-size: 16px;
+        line-height: 20px;
+        padding: 10px 16px;
+      }
+      .button-row {
+        display: flex;
+        gap: 8px;
+      }
+      .button-row button {
+        flex: 1 1 auto;
+        padding-inline: 12px;
+      }
+      .button-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      aside h2 + .hint {
+        margin: -2px 0 12px;
+      }
+      .hint {
+        color: var(--soft);
+      }
+      #fates {
+        display: grid;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .fate-row {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+      }
+      .fate-row i {
+        order: -1;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+      }
+      .fate-row b {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      #flight {
+        width: 100%;
+        max-width: 264px;
+        aspect-ratio: 1;
+        display: block;
+        background: var(--ink);
+        border-radius: 50%;
+        margin: 0 auto 14px;
+      }
+      #log {
+        margin-bottom: 14px;
+        min-height: 46px;
+      }
+      #log p + p {
+        margin-top: 6px;
+      }
+      #push-pad {
+        width: 124px;
+        height: 124px;
+        border-radius: 50%;
+        background: var(--button);
+        touch-action: none;
+        cursor: grab;
+        flex: none;
+      }
+      .push-row {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+      .push-row button {
+        margin-top: 10px;
+      }
+      input[type='range'] {
+        width: 100%;
+        height: 44px;
+        accent-color: var(--ink);
+        margin: 0;
+        display: block;
+      }
+      @media (max-width: 1000px) {
+        body {
+          grid-template-columns: minmax(0, 1fr) 340px;
+        }
+        aside {
+          padding-inline: 18px;
+        }
+        h1 {
+          font-size: 70px;
+        }
+      }
+      @media (max-width: 760px) {
+        body {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: 56% 44%;
+        }
+        aside {
+          padding-inline: 20px;
+        }
+        #tools {
+          left: 0;
+          right: 0;
+          bottom: 0;
+          padding: 16px 20px;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          pointer-events: auto;
+          scrollbar-width: none;
+        }
+        #tools button {
+          flex: none;
+        }
+        #zoom {
+          top: 16px;
+          right: 16px;
+          bottom: auto;
+        }
+        #note {
+          top: 76px;
+          left: 16px;
+          max-width: calc(100% - 32px);
+        }
+      }
+
+      /* ---------- Окно инструкции ---------- */
+      #help {
+        width: min(920px, calc(100% - 24px));
+        max-width: none;
+        max-height: calc(100% - 24px);
+        padding: 0;
+        border: 0;
+        border-radius: 28px;
+        background: var(--paper);
+        color: var(--ink);
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      dialog::backdrop {
+        background: #0c0a1fb8;
+      }
+      #help header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--red);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px clamp(20px, 4.5vw, 48px);
+      }
+      #help header h2 {
+        font: 800 clamp(38px, 6vw, 56px)/0.9 var(--heading);
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+      .help-body {
+        padding: 8px clamp(20px, 4.5vw, 48px) 48px;
+        font-size: 18px;
+        line-height: 1.45;
+      }
+      .help-body h3 {
+        font: 800 38px/0.95 var(--heading);
+        margin: 44px 0 12px;
+      }
+      .help-body p,
+      .help-body li {
+        max-width: 66ch;
+      }
+      .help-body p + p {
+        margin-top: 12px;
+      }
+      .help-body ul,
+      .help-body ol {
+        margin: 8px 0 0;
+        padding-left: 24px;
+      }
+      .help-body li + li {
+        margin-top: 8px;
+      }
+      .help-body dl {
+        margin: 12px 0 0;
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .help-body dt {
+        height: 36px;
+        border-radius: 50%;
+      }
+      .help-body dd {
+        margin: 0;
+        max-width: 64ch;
+      }
+      .equation {
+        overflow-x: auto;
+        background: var(--button);
+        border-radius: 24px;
+        padding: 18px 24px;
+        margin: 16px 0;
+        font: 700 32px/1.4 var(--heading);
+        white-space: nowrap;
+      }
+      /* В шрифте заголовков нет букв ẋ, ẏ и ẍ, поэтому точки рисуются отдельно. */
+      .equation .dot {
+        position: relative;
+      }
+      .equation .dot::before {
+        content: '';
+        position: absolute;
+        left: calc(50% - 0.055em);
+        top: 0.12em;
+        width: 0.11em;
+        height: 0.11em;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .equation .two::before {
+        left: calc(50% - 0.14em);
+        box-shadow: 0.17em 0 currentColor;
+      }
+      .equation sub {
+        line-height: 0;
+        font-size: 0.65em;
+      }
+      .help-body table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 17px;
+        margin-top: 12px;
+      }
+      .help-body td,
+      .help-body th {
+        text-align: left;
+        padding: 10px 10px 10px 0;
+        border-bottom: 2px solid var(--line);
+        vertical-align: top;
+      }
+      .help-body th {
+        font-weight: 600;
+      }
+      .experiment {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px 24px;
+        align-items: center;
+        padding: 18px 0;
+        border-bottom: 2px solid var(--line);
+      }
+      .experiment b {
+        display: block;
+        font-weight: 600;
+      }
+      .experiment button {
+        background: var(--ink);
+        color: #fff;
+      }
+      .experiment button:hover {
+        background: #35315a;
+      }
+      @media (max-width: 600px) {
+        .experiment {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .experiment button {
+          justify-self: start;
+        }
+        .help-body table {
+          font-size: 15px;
+        }
+        .equation {
+          font-size: 25px;
+          padding: 14px 18px;
+        }
+      }
+
+      /* ---------- Окно снимка ---------- */
+      #snapshot-dialog {
+        width: min(980px, calc(100% - 24px));
+        max-width: none;
+        max-height: calc(100% - 24px);
+        padding: 20px;
+        border: 0;
+        border-radius: 28px;
+        background: var(--paper);
+        color: var(--ink);
+        overflow: auto;
+      }
+      #snapshot-dialog img,
+      #export-canvas {
+        display: block;
+        max-width: 100%;
+        max-height: 66vh;
+        margin: 0 auto 18px;
+        border-radius: 12px;
+      }
+      #export-canvas {
+        background: var(--ink);
+      }
+      #snapshot-dialog div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      #snapshot-dialog p {
+        flex: 1 1 260px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Карта -->
+    <main id="map">
+      <canvas id="map-canvas"></canvas>
+      <canvas
+        id="overlay"
+        tabindex="0"
+        role="img"
+        aria-label="Карта судеб кораблей. Стрелки двигают карту, плюс и минус меняют масштаб, Enter запускает корабль из центра."
+      ></canvas>
+      <div id="tools">
+        <button id="tour-start" class="main-action">
+          <span lang="ru">Экскурсия</span><span lang="en">Take the tour</span></button
+        ><button id="dive">
+          <span lang="ru">Нырнуть в хаос</span><span lang="en">Dive into chaos</span></button
+        ><button id="help-open">
+          <span lang="ru">Как это устроено</span><span lang="en">How it works</span></button
+        ><button id="music-toggle" aria-pressed="false">
+          <span lang="ru">Музыка</span><span lang="en">Music</span></button
+        ><button id="snapshot-button">
+          <span lang="ru">Снимок</span><span lang="en">Snapshot</span>
+        </button>
+      </div>
+      <div id="zoom">
+        <button id="back" class="round" aria-label="Предыдущий вид"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M11 3L5 9L11 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button
+        ><button id="zoom-out" class="round" aria-label="Отдалить">−</button
+        ><button id="zoom-in" class="round" aria-label="Приблизить">+</button>
+      </div>
+      <div id="note" role="status"></div>
+      <div id="progress"></div>
+    </main>
+    <!-- Подпись экскурсии -->
+    <div id="tour">
+      <div aria-live="polite">
+        <h2 id="tour-title"></h2>
+        <p id="tour-text"></p>
+        <p id="tour-equation" class="equation" hidden>
+          a = 2v × ω + ω²r − Σ m<sub>i</sub>(r − r<sub>i</sub>) / |r − r<sub>i</sub>|³
+        </p>
+      </div>
+      <div id="tour-buttons">
+        <button id="tour-previous" class="round" aria-label="Previous / Предыдущая"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M11 3L5 9L11 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button
+        ><button id="tour-next"></button><span id="tour-counter"></span
+        ><button id="tour-music" class="round" aria-pressed="false" aria-label="Music / Музыка">
+          ♪</button
+        ><button id="tour-snapshot">
+          <span lang="ru">Снимок</span><span lang="en">Snapshot</span></button
+        ><button id="tour-exit"><span lang="ru">Выйти</span><span lang="en">Exit</span></button>
+      </div>
+    </div>
+    <!-- Боковая панель -->
+    <aside>
+      <!-- Меню сайта. Когда страница «Первый свет» появится на сайте, замените <span class="soon"> на ссылку. -->
+      <header class="site-header">
+        <a class="site-name" href="https://rocketlauncher.space">rocketlauncher.space</a>
+        <nav class="projects" aria-label="Проекты / Projects" hidden>
+          <a
+            href="#"
+            aria-current="page"
+            aria-label="Миллион кораблей / A million ships"
+            title="Миллион кораблей / A million ships"
+            ><img
+              src="data:image/jpeg;base64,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"
+              alt=""
+          /></a>
+          <span
+            class="soon"
+            role="img"
+            aria-label="Первый свет, скоро / First Light, coming soon"
+            title="Первый свет, скоро / First Light, coming soon"
+            ><img
+              src="data:image/jpeg;base64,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"
+              alt=""
+          /></span>
+          <a
+            href="https://rocketlauncher.space/simulator"
+            aria-label="MySea CR3BP"
+            title="MySea CR3BP"
+            ><img
+              src="data:image/jpeg;base64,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"
+              alt=""
+          /></a>
+        </nav>
+      </header>
+      <section>
+        <div class="title-row">
+          <h1><span lang="ru">Миллион кораблей</span><span lang="en">A million ships</span></h1>
+          <button id="lang"><span lang="ru">EN</span><span lang="en">RU</span></button>
+        </div>
+        <p id="intro"></p>
+        <div id="fates"></div>
+      </section>
+      <section>
+        <h2><span lang="ru">Полёт</span><span lang="en">Flight</span></h2>
+        <div id="log" aria-live="polite"></div>
+        <canvas id="flight" role="img" aria-label="Траектория корабля"></canvas>
+        <div class="button-row">
+          <button id="frame-rotating" aria-pressed="true">Вращаться с Луной</button
+          ><button id="frame-inertial" aria-pressed="false">
+            <span lang="ru">Смотреть со звёзд</span><span lang="en">View from the stars</span>
+          </button>
+        </div>
+      </section>
+      <section>
+        <h2>
+          <span lang="ru">Что откладываем по осям</span><span lang="en">What the axes show</span>
+        </h2>
+        <p class="hint" id="axes-note"></p>
+        <div class="button-row">
+          <button id="mode-start">
+            <span lang="ru">Место старта</span><span lang="en">Starting point</span></button
+          ><button id="mode-section">
+            <span lang="ru">Сечение Пуанкаре</span><span lang="en">Poincaré section</span>
+          </button>
+        </div>
+      </section>
+      <section id="spin-section">
+        <h2>
+          <label for="spin-slider"
+            ><span lang="ru">Закрутка на старте</span><span lang="en">Starting spin</span></label
+          >
+          <span id="spin-value"></span>
+        </h2>
+        <input type="range" id="spin-slider" min="-1" max="1.6" step="0.01" />
+        <p class="hint" id="spin-note"></p>
+        <div class="button-row" style="margin-top: 8px">
+          <button id="spin-zero">
+            <span lang="ru">Покой у тел</span><span lang="en">Rest by the bodies</span></button
+          ><button id="spin-one">
+            <span lang="ru">Покой у звёзд</span><span lang="en">Rest by the sky</span>
+          </button>
+        </div>
+      </section>
+      <section id="push-section">
+        <h2><span lang="ru">Общий толчок</span><span lang="en">Common push</span></h2>
+        <p class="hint">
+          <span lang="ru"
+            >Добавляет всем кораблям одну и ту же скорость и ломает симметрию. Потяните
+            стрелку.</span
+          ><span lang="en"
+            >Gives every ship the same extra velocity and breaks the symmetry. Drag the arrow.</span
+          >
+        </p>
+        <div class="push-row">
+          <canvas
+            id="push-pad"
+            tabindex="0"
+            role="img"
+            aria-label="Вектор начальной скорости, меняется стрелками"
+          ></canvas>
+          <div>
+            <div id="push-value"></div>
+            <button id="push-reset">
+              <span lang="ru">Обнулить</span><span lang="en">Reset</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="jacobi-section">
+        <h2>
+          <label for="jacobi-slider"
+            ><span lang="ru">Постоянная Якоби</span><span lang="en">Jacobi constant</span></label
+          >
+          <span id="jacobi-value"></span>
+        </h2>
+        <input type="range" id="jacobi-slider" min="2.2" max="3.8" step="0.002" />
+        <p class="hint" id="jacobi-note"></p>
+      </section>
+      <section>
+        <h2><span lang="ru">Система</span><span lang="en">System</span></h2>
+        <p class="hint">
+          <span lang="ru"
+            >Земля и Луна настоящие. Системы одинаковых звёзд вымышлены ради симметрии.</span
+          ><span lang="en"
+            >The Earth and the Moon are real. The systems of identical stars are invented for their
+            symmetry.</span
+          >
+        </p>
+        <div class="button-grid" id="systems"></div>
+      </section>
+      <section>
+        <h2><span lang="ru">Куда заглянуть</span><span lang="en">Places to visit</span></h2>
+        <div class="button-grid" id="places"></div>
+      </section>
+      <p class="hint">
+        <span lang="ru"
+          >Корабль ничего не весит и не влияет на тела. Уравнения и метод счёта описаны в разделе
+          «Как это устроено».</span
+        ><span lang="en"
+          >The ship has no mass and does not affect the bodies. The equations and the method are
+          described in “How it works”.</span
+        >
+      </p>
+    </aside>
+    <!-- Окно снимка -->
+    <dialog id="snapshot-dialog" aria-labelledby="snapshot-info">
+      <img id="snapshot-image" alt="" />
+      <canvas id="export-canvas" hidden></canvas>
+      <div>
+        <p class="hint" id="snapshot-info"></p>
+        <button id="snapshot-download" class="main-action">
+          <span lang="ru">Скачать PNG</span><span lang="en">Download PNG</span></button
+        ><button id="export-start">
+          <span lang="ru">Пересчитать в 4K</span><span lang="en">Recompute in 4K</span></button
+        ><button id="snapshot-close">
+          <span lang="ru">Закрыть</span><span lang="en">Close</span>
+        </button>
+      </div>
+    </dialog>
+    <!-- Инструкция на двух языках -->
+    <dialog id="help" aria-labelledby="help-title">
+      <header>
+        <h2 id="help-title">
+          <span lang="ru">Как это устроено</span><span lang="en">How it works</span>
+        </h2>
+        <button id="help-close" class="main-action">
+          <span lang="ru">Закрыть</span><span lang="en">Close</span>
+        </button>
+      </header>
+      <div class="help-body" lang="ru">
+        <h3>Что вы видите</h3>
+        <p>
+          Два массивных тела, например Земля и Луна, обращаются вокруг общего центра масс. В их поле
+          тяготения отпускают корабль без двигателя и смотрят, чем всё закончится. Карта делает это
+          для каждого своего пикселя: пиксель задаёт начальные условия, цвет показывает итог.
+        </p>
+        <p>
+          На экране обычного компьютера это до 1,7 миллиона независимых полётов. Пока карта
+          проявляется, видеокарта считает их все одновременно. Полоска внизу показывает, сколько
+          осталось.
+        </p>
+        <h3>С чего начать</h3>
+        <ol>
+          <li>Пройдите экскурсию: одиннадцать красивых мест с короткими рассказами.</li>
+          <li>Наведите мышь на карту: тонкая линия покажет начало полёта из этой точки.</li>
+          <li>
+            Щёлкните. Стартует белый корабль и красный двойник, сдвинутый на 1 км. Панель «Полёт» по
+            ходу дела расскажет, что с ними стало.
+          </li>
+          <li>
+            Нажмите «Нырнуть в хаос». Программа найдёт участок, где судьбы сильно перемешаны, и
+            приблизит его.
+          </li>
+          <li>Подвигайте закрутку на старте и посмотрите, как перестраивается вся карта.</li>
+        </ol>
+        <h3>Что значат цвета</h3>
+        <dl>
+          <dt style="background: linear-gradient(90deg, #b3ccff, #0a219e)"></dt>
+          <dd>
+            <b>Синий.</b> Упал на Землю или на синюю звезду. Светлый: быстро, тёмный: после долгого
+            полёта.
+          </dd>
+          <dt style="background: linear-gradient(90deg, #ff5c47, #9e0a29)"></dt>
+          <dd><b>Красный.</b> Упал на Луну или на красную звезду. Чем темнее, тем позже.</dd>
+          <dt style="background: linear-gradient(90deg, #8cf2d9 50%, #ffbfe0 50%)"></dt>
+          <dd><b>Зелёный и розовый.</b> Упал на третью или четвёртую звезду.</dd>
+          <dt style="background: linear-gradient(90deg, #ffed9e, #f7850d)"></dt>
+          <dd>
+            <b>Жёлтый.</b> Улетел дальше 10 расстояний между телами. Оранжевый: перед этим долго
+            блуждал.
+          </dd>
+          <dt style="background: linear-gradient(90deg, #543399, #0c0a1f)"></dt>
+          <dd>
+            <b>Фиолетовый и чёрный.</b> К концу расчёта не упал и не улетел. Фиолетовый пролетал
+            близко к Луне или к одной из звёзд, чёрный держался вдали.
+          </dd>
+          <dt
+            style="background: repeating-linear-gradient(135deg, #29273a 0 5px, #35334a 5px 10px)"
+          ></dt>
+          <dd>
+            <b>Штриховка.</b> Старт невозможен: при такой энергии скорость пришлось бы сделать
+            мнимой. Бывает только в сечении Пуанкаре.
+          </dd>
+        </dl>
+        <p style="margin-top: 12px">
+          Тонкие кольца на синем и жёлтом соединяют точки с одинаковым временем полёта. В системе
+          Земля–Луна соседние кольца отличаются примерно на 9 суток.
+        </p>
+        <h3>Как читать узор</h3>
+        <p>
+          Ровное пятно означает предсказуемость: небольшая ошибка на старте не меняет исход. Рябь
+          означает хаос: у соседних пикселей разные судьбы. Граница между цветами там фрактальная, и
+          при приближении открываются новые слои полос.
+        </p>
+        <p>
+          Хаос здесь полностью детерминированный. Случайности нет нигде, просто крошечная разница в
+          начале растёт примерно экспоненциально.
+        </p>
+        <h3>Откуда берётся узор</h3>
+        <p>
+          Представьте кусочек карты как облачко кораблей. Пролетая мимо тела, облачко растягивается:
+          те, кто ближе, поворачивают сильнее. Потом поле складывает растянутую полосу, и всё
+          повторяется. Так пекарь растягивает и складывает тесто, и слоёв становится всё больше.
+        </p>
+        <p>
+          Каждый слой в итоге попадает к своему телу и получает его цвет. Отсюда тонкие полосы
+          внутри полос. А симметрия узора повторяет симметрию самих тел: две звезды дают
+          пол-оборота, три звезды треть, четыре четверть.
+        </p>
+        <h3>Режим «Место старта»</h3>
+        <p>
+          Оси карты — координаты в плоскости орбиты. Система отсчёта вращается вместе с телами,
+          поэтому Земля и Луна стоят на месте. Скорость на старте задаёт закрутка. При 0 корабль
+          неподвижен относительно тел, то есть вращается вместе с ними. При 1 он неподвижен
+          относительно далёких звёзд, а тела кружатся сами. Круглый регулятор добавляет всем
+          одинаковый толчок.
+        </p>
+        <p>
+          Для двух тел крестики L1–L5 отмечают точки Лагранжа, где притяжение обоих тел и
+          центробежная сила уравновешены.
+        </p>
+        <h3>Режим «Сечение Пуанкаре»</h3>
+        <p>
+          Все корабли стартуют с одной прямой, оси симметрии системы (y = 0), и у всех одна и та же
+          постоянная Якоби. По горизонтали отложено место x, по вертикали скорость вдоль линии ẋ.
+          Поперечная скорость ẏ &gt; 0 находится из постоянной Якоби.
+        </p>
+        <p>
+          После запуска на карте появляются точки. Каждая отмечает момент, когда корабль снова
+          пересёк линию снизу вверх. На устойчивой орбите точки ложатся на аккуратную кривую или
+          цепочку островков. В хаосе они разлетаются по всему морю.
+        </p>
+        <h3>Опыты</h3>
+        <div class="experiment">
+          <p>
+            <b>Порядок</b>Старт в центре чёрного острова. Возвраты ложатся ровно, двойник летит
+            рядом все 600 единиц времени.
+          </p>
+          <button data-experiment="0">Запустить</button>
+        </div>
+        <div class="experiment">
+          <p>
+            <b>Хаос по соседству</b>Та же энергия, старт чуть левее. Точки разбегаются, двойник
+            уходит своей дорогой.
+          </p>
+          <button data-experiment="1">Запустить</button>
+        </div>
+        <div class="experiment">
+          <p>
+            <b>Устойчивая L4 у Луны</b>Корабль, отпущенный рядом с L4, остаётся возле неё. Так живут
+            троянские астероиды Юпитера.
+          </p>
+          <button data-experiment="2">Запустить</button>
+        </div>
+        <div class="experiment">
+          <p>
+            <b>Неустойчивая L4 у двух звёзд</b>То же самое, но тела одинаковые. L4 устойчива, лишь
+            когда доля массы меньшего тела μ ниже 0,0385, а здесь она 0,5, и корабль уходит.
+          </p>
+          <button data-experiment="3">Запустить</button>
+        </div>
+        <div class="experiment">
+          <p>
+            <b>Закрытая дверь</b>При C = 3,2 горловина у L1 закрыта. Корабли, стартующие возле
+            Земли, до Луны не долетают, и красный цвет вокруг Земли пропадает. Опустите C ниже 3,188
+            и посмотрите, как он возвращается.
+          </p>
+          <button data-experiment="4">Открыть карту</button>
+        </div>
+        <h3>Постоянная Якоби</h3>
+        <p>
+          Это единственная известная сохраняющаяся величина задачи, аналог энергии во вращающейся
+          системе. Чем меньше C, тем больше энергии и тем больше мест доступно кораблю. По мере
+          уменьшения C проходы открываются по очереди. Для Земли и Луны: через L1 при 3,188, через
+          L2 при 3,172, через L3 при 3,012, а при 2,988 исчезают последние запретные зоны вокруг L4
+          и L5.
+        </p>
+        <h3>Управление</h3>
+        <table>
+          <tr>
+            <th>Действие</th>
+            <th>Мышь или палец</th>
+            <th>Клавиши</th>
+          </tr>
+          <tr>
+            <td>Запустить корабль</td>
+            <td>Щелчок, касание</td>
+            <td>Enter, из центра карты</td>
+          </tr>
+          <tr>
+            <td>Двигать карту</td>
+            <td>Перетащить</td>
+            <td>Стрелки</td>
+          </tr>
+          <tr>
+            <td>Масштаб</td>
+            <td>Колесо, два пальца</td>
+            <td>+ и −</td>
+          </tr>
+          <tr>
+            <td>Вернуть вид</td>
+            <td>Кнопка «Назад»</td>
+            <td></td>
+          </tr>
+        </table>
+        <p style="margin-top: 10px">
+          Клавиши работают, когда выбрана карта: щёлкните по ней или перейдите клавишей Tab.
+        </p>
+        <h3>Снимок</h3>
+        <p>
+          Кнопка «Снимок» дожидается, пока картина дорисуется, и показывает её без подписей, точек и
+          траекторий. Картинку можно скачать в PNG. Чем больше окно браузера, тем больше снимок.
+        </p>
+        <p>
+          Для обоев и печати есть кнопка «Пересчитать в 4K» в окне снимка: картина считается заново
+          в 3840 × 2160, а на вертикальном экране в 2160 × 3840. Это дольше и тяжелее для
+          видеокарты.
+        </p>
+        <h3>Музыка</h3>
+        <p>
+          Музыку сочиняет сама страница, поэтому она ни разу не повторяется в точности. Аккорды
+          меняются медленно, у каждой системы звёзд своя тональность. Запущенный корабль
+          подыгрывает: при каждом пересечении горизонтальной оси снизу вверх звучит нота. Чем ближе
+          он к центру, тем она выше. Низкий удар означает, что корабль упал.
+        </p>
+        <h3>Физика</h3>
+        <p>
+          Это плоская круговая ограниченная задача трёх тел (CR3BP). Расстояние между телами, их
+          суммарная масса и угловая скорость приняты за единицу, μ — доля массы меньшего тела.
+        </p>
+        <div class="equation">
+          <span class="dot two">x</span> − 2<span class="dot">y</span> = ∂Ω/∂x, &nbsp;
+          <span class="dot two">y</span> + 2<span class="dot">x</span> = ∂Ω/∂y<br />Ω = (x² + y²)/2
+          + (1 − μ)/r<sub>1</sub> + μ/r<sub>2</sub><br />C = 2Ω − <span class="dot">x</span>² −
+          <span class="dot">y</span>²
+        </div>
+        <p>
+          Для трёх и четырёх звёзд в Ω складываются вклады всех звёзд m<sub>i</sub>/r<sub>i</sub>.
+          Одинаковые звёзды на вращающемся треугольнике или квадрате — точное решение, но
+          неустойчивое: в настоящем космосе малейший толчок его разрушит.
+        </p>
+        <p>
+          Иногда в Ω добавляют постоянную μ(1 − μ)/2. Тогда все значения C больше на μ(1 − μ), для
+          Луны это 0,012.
+        </p>
+        <table>
+          <tr>
+            <th>Система</th>
+            <th>μ</th>
+            <th>Расстояние</th>
+            <th>Период</th>
+          </tr>
+          <tr>
+            <td>Земля–Луна</td>
+            <td>0,01215</td>
+            <td>384 400 км</td>
+            <td>27,3 сут</td>
+          </tr>
+          <tr>
+            <td>Две, три, четыре звезды: расстояние между соседями</td>
+            <td>поровну</td>
+            <td>1; 1; 0,88</td>
+            <td>2π</td>
+          </tr>
+        </table>
+        <h3>Как это считается</h3>
+        <ul>
+          <li>
+            Каждый пиксель интегрируется методом Рунге–Кутты 4-го порядка. Шаг уменьшается у тел
+            пропорционально r<sup>3/2</sup>.
+          </li>
+          <li>
+            Состояния хранятся в текстурах float32, шаги делает шейдер WebGL2. Координаты
+            отсчитываются от ближайшего тела, чтобы не терять знаки. После первого прохода карта
+            считается ещё дважды со сдвигом меньше пикселя, чтобы сгладить картинку.
+          </li>
+          <li>
+            Расчёт пикселя кончается через 100 единиц времени (435 суток для Земли и Луны) или через
+            40 000 шагов. Второго предела достигают лишь самые тесные орбиты, где шаги очень мелкие.
+            Выборочная проверка с запасом шагов показала, что такие корабли не падают и не улетают,
+            поэтому они считаются летающими.
+          </li>
+          <li>
+            Полёт корабля считает процессор в float64 с более мелким шагом. В хаосе он может
+            закончиться иначе, чем обещал пиксель, и страница об этом скажет.
+          </li>
+        </ul>
+        <h3>Чего здесь нет</h3>
+        <p>
+          Нет Солнца, эллиптичности орбит, наклонений, атмосферы и двигателей. В хаотичных областях
+          результат показывает характер движения, а не точный прогноз. Настоящую миссию по этой
+          карте планировать нельзя, но понять, где искать интересные орбиты, можно.
+        </p>
+      </div>
+      <div class="help-body" lang="en">
+        <h3>What you are looking at</h3>
+        <p>
+          Two massive bodies, such as the Earth and the Moon, circle their common centre of mass. A
+          ship with no engine is released into their gravity, and we wait to see how it ends. The
+          map does this for every one of its pixels: the pixel sets the initial conditions, the
+          colour shows the outcome.
+        </p>
+        <p>
+          On an ordinary computer screen that is up to 1.7 million independent flights. While the
+          map develops, the graphics card is computing them all at once. The bar at the bottom shows
+          progress.
+        </p>
+        <h3>Where to start</h3>
+        <ol>
+          <li>Take the tour: eleven beautiful places with short stories.</li>
+          <li>Hover over the map: a thin line previews the start of the flight from that point.</li>
+          <li>
+            Click. A white ship takes off with a red twin placed 1 km away. The Flight panel reports
+            what happens to them along the way.
+          </li>
+          <li>
+            Press “Dive into chaos”. The program finds a patch where the fates are thoroughly mixed
+            and zooms in.
+          </li>
+          <li>Move the starting spin and watch the whole map rearrange itself.</li>
+        </ol>
+        <h3>What the colours mean</h3>
+        <dl>
+          <dt style="background: linear-gradient(90deg, #b3ccff, #0a219e)"></dt>
+          <dd>
+            <b>Blue.</b> Hit the Earth or the blue star. Light means quickly, dark means after a
+            long flight.
+          </dd>
+          <dt style="background: linear-gradient(90deg, #ff5c47, #9e0a29)"></dt>
+          <dd><b>Red.</b> Hit the Moon or the red star. The darker, the later.</dd>
+          <dt style="background: linear-gradient(90deg, #8cf2d9 50%, #ffbfe0 50%)"></dt>
+          <dd><b>Green and pink.</b> Hit the third or the fourth star.</dd>
+          <dt style="background: linear-gradient(90deg, #ffed9e, #f7850d)"></dt>
+          <dd>
+            <b>Yellow.</b> Escaped beyond 10 times the distance between the bodies. Orange ships
+            wandered for a long time first.
+          </dd>
+          <dt style="background: linear-gradient(90deg, #543399, #0c0a1f)"></dt>
+          <dd>
+            <b>Purple and black.</b> Neither crashed nor escaped by the end of the run. Purple ships
+            passed close to the Moon or to one of the stars, black ones stayed away.
+          </dd>
+          <dt
+            style="background: repeating-linear-gradient(135deg, #29273a 0 5px, #35334a 5px 10px)"
+          ></dt>
+          <dd>
+            <b>Hatching.</b> No start possible: at this energy the speed would have to be imaginary.
+            Only appears in the Poincaré section.
+          </dd>
+        </dl>
+        <p style="margin-top: 12px">
+          Thin rings on blue and yellow join points with equal flight time. In the Earth–Moon
+          system, neighbouring rings are about 9 days apart.
+        </p>
+        <h3>How to read the pattern</h3>
+        <p>
+          A smooth patch means predictability: a small error at the start does not change the
+          outcome. Speckle means chaos: neighbouring pixels meet different fates. The border between
+          colours is fractal there, and zooming in reveals new layers of stripes.
+        </p>
+        <p>
+          This chaos is fully deterministic. Nothing is random; a tiny initial difference simply
+          grows roughly exponentially.
+        </p>
+        <h3>Where the pattern comes from</h3>
+        <p>
+          Picture a small piece of the map as a cloud of ships. As it passes a body, the cloud
+          stretches: ships that come closer turn more sharply. Then the field folds the stretched
+          strip, and it all repeats. A baker stretches and folds dough the same way, and the layers
+          multiply.
+        </p>
+        <p>
+          Each layer ends up at some body and takes its colour. That is why there are thin stripes
+          within stripes. The symmetry of the pattern repeats the symmetry of the bodies: half a
+          turn for two stars, a third for three, a quarter for four.
+        </p>
+        <h3>“Starting point” mode</h3>
+        <p>
+          The axes are coordinates in the orbital plane. The reference frame rotates with the
+          bodies, so the Earth and the Moon stand still. The starting velocity is set by the spin.
+          At 0 a ship is at rest relative to the bodies, so it turns with them. At 1 it is at rest
+          relative to the distant stars while the bodies circle on their own. The round dial adds
+          the same push to every ship.
+        </p>
+        <p>
+          For two bodies, the crosses L1–L5 mark the Lagrange points, where the pull of both bodies
+          and the centrifugal force balance.
+        </p>
+        <h3>“Poincaré section” mode</h3>
+        <p>
+          All ships start on one line, the symmetry axis of the system (y = 0) and share one Jacobi
+          constant. The horizontal axis is position x, the vertical axis is the velocity along the
+          line, ẋ. The transverse velocity ẏ &gt; 0 follows from the Jacobi constant.
+        </p>
+        <p>
+          After a launch, dots appear on the map. Each marks a moment when the ship crossed the line
+          upwards again. On a stable orbit the dots settle on a neat curve or a chain of small
+          islands. In chaos they scatter across the whole sea.
+        </p>
+        <h3>Experiments</h3>
+        <div class="experiment">
+          <p>
+            <b>Order</b>Start at the centre of a black island. The returns line up neatly, and the
+            twin stays close for all 600 time units.
+          </p>
+          <button data-experiment="0">Launch</button>
+        </div>
+        <div class="experiment">
+          <p>
+            <b>Chaos next door</b>Same energy, start slightly to the left. The dots scatter, and the
+            twin goes its own way.
+          </p>
+          <button data-experiment="1">Launch</button>
+        </div>
+        <div class="experiment">
+          <p>
+            <b>Stable L4 of the Moon</b>A ship released near L4 stays around it. Jupiter’s Trojan
+            asteroids live this way.
+          </p>
+          <button data-experiment="2">Launch</button>
+        </div>
+        <div class="experiment">
+          <p>
+            <b>Unstable L4 of two stars</b>The same start, but the bodies are equal. L4 is stable
+            only when the smaller body’s mass share μ is below 0.0385; here it is 0.5, and the ship
+            leaves.
+          </p>
+          <button data-experiment="3">Launch</button>
+        </div>
+        <div class="experiment">
+          <p>
+            <b>A closed door</b>At C = 3.2 the neck at L1 is shut. Ships starting near the Earth
+            never reach the Moon, and the red around the Earth disappears. Lower C below 3.188 and
+            watch it return.
+          </p>
+          <button data-experiment="4">Open the map</button>
+        </div>
+        <h3>The Jacobi constant</h3>
+        <p>
+          This is the only known conserved quantity of the problem, the counterpart of energy in the
+          rotating frame. The smaller C is, the more energy the ship has and the more places it can
+          reach. As C decreases, passages open one by one. For the Earth and the Moon: through L1 at
+          3.188, through L2 at 3.172, through L3 at 3.012, and at 2.988 the last forbidden zones
+          around L4 and L5 vanish.
+        </p>
+        <h3>Controls</h3>
+        <table>
+          <tr>
+            <th>Action</th>
+            <th>Mouse or touch</th>
+            <th>Keys</th>
+          </tr>
+          <tr>
+            <td>Launch a ship</td>
+            <td>Click, tap</td>
+            <td>Enter, from the map centre</td>
+          </tr>
+          <tr>
+            <td>Move the map</td>
+            <td>Drag</td>
+            <td>Arrows</td>
+          </tr>
+          <tr>
+            <td>Zoom</td>
+            <td>Wheel, pinch</td>
+            <td>+ and −</td>
+          </tr>
+          <tr>
+            <td>Previous view</td>
+            <td>“Back” button</td>
+            <td></td>
+          </tr>
+        </table>
+        <p style="margin-top: 10px">
+          Keys work when the map is selected: click it or reach it with Tab.
+        </p>
+        <h3>Snapshot</h3>
+        <p>
+          The Snapshot button waits until the picture is finished and shows it without labels, dots
+          or trajectories. You can download it as a PNG. The larger the browser window, the larger
+          the snapshot.
+        </p>
+        <p>
+          For wallpapers and prints, use “Recompute in 4K” in the snapshot window: the picture is
+          computed again at 3840 × 2160, or 2160 × 3840 on a portrait screen. This takes longer and
+          works the graphics card harder.
+        </p>
+        <h3>Music</h3>
+        <p>
+          The page composes the music itself, so it never repeats exactly. The chords change slowly,
+          and each star system has its own key. A launched ship plays along: every time it crosses
+          the horizontal axis upwards, a note sounds. The closer to the centre, the higher the note.
+          A low toll means the ship has crashed.
+        </p>
+        <h3>The physics</h3>
+        <p>
+          This is the planar circular restricted three-body problem (CR3BP). The distance between
+          the bodies, their total mass and the angular velocity are set to one, and μ is the smaller
+          body’s share of the mass.
+        </p>
+        <div class="equation">
+          <span class="dot two">x</span> − 2<span class="dot">y</span> = ∂Ω/∂x, &nbsp;
+          <span class="dot two">y</span> + 2<span class="dot">x</span> = ∂Ω/∂y<br />Ω = (x² + y²)/2
+          + (1 − μ)/r<sub>1</sub> + μ/r<sub>2</sub><br />C = 2Ω − <span class="dot">x</span>² −
+          <span class="dot">y</span>²
+        </div>
+        <p>
+          For three and four stars, Ω sums the contributions m<sub>i</sub>/r<sub>i</sub> of all of
+          them. Equal stars on a spinning triangle or square are an exact solution, but an unstable
+          one: in real space the slightest push would destroy it.
+        </p>
+        <p>
+          Some authors add a constant μ(1 − μ)/2 to Ω. All values of C are then larger by μ(1 − μ),
+          which is 0.012 for the Moon.
+        </p>
+        <table>
+          <tr>
+            <th>System</th>
+            <th>μ</th>
+            <th>Distance</th>
+            <th>Period</th>
+          </tr>
+          <tr>
+            <td>Earth–Moon</td>
+            <td>0.01215</td>
+            <td>384,400 km</td>
+            <td>27.3 days</td>
+          </tr>
+          <tr>
+            <td>Two, three, four stars: distance between neighbours</td>
+            <td>equal</td>
+            <td>1; 1; 0.88</td>
+            <td>2π</td>
+          </tr>
+        </table>
+        <h3>How it is computed</h3>
+        <ul>
+          <li>
+            Each pixel is integrated with a fourth-order Runge–Kutta method. Near the bodies the
+            step shrinks in proportion to r<sup>3/2</sup>.
+          </li>
+          <li>
+            States live in float32 textures and a WebGL2 shader advances them. Coordinates are
+            measured from the nearest body to preserve digits. After the first pass the map is
+            computed twice more with sub-pixel shifts to smooth the picture.
+          </li>
+          <li>
+            A pixel stops after 100 time units (435 days for the Earth and the Moon) or after 40,000
+            steps. Only the tightest orbits, where steps are tiny, reach the second limit. A spot
+            check with extra steps showed that such ships neither crash nor escape, so they count as
+            still flying.
+          </li>
+          <li>
+            The launched ship is computed on the processor in float64 with a smaller step. In chaos
+            it may end differently from what the pixel promised, and the page will tell you.
+          </li>
+        </ul>
+        <h3>What is left out</h3>
+        <p>
+          There is no Sun, orbital eccentricity, inclination, atmosphere or engine. In the chaotic
+          regions the result shows the character of the motion and is not an exact forecast. You
+          cannot plan a real mission with this map, but you can see where to look for interesting
+          orbits.
+        </p>
+      </div>
+    </dialog>
+    <script>
+      /*
+  Миллион кораблей
+  Каждый пиксель карты — корабль без двигателя в поле тяготения нескольких тел.
+  Видеокарта считает все полёты сразу, цвет показывает, чем закончился каждый.
+
+  Порядок разделов: настройки и сцены, физика на процессоре, WebGL и шейдеры, статистика,
+  виды и управление, корабль, рисование, события, экскурсия, снимок, музыка, главный цикл.
+*/
+      {
+        // Выбран ли английский язык.
+        const isEnglish = () => document.documentElement.lang === 'en';
+
+        // Текст сразу на двух языках. Лишний язык прячет CSS, поэтому при переключении ничего не надо перерисовывать.
+        const bilingual = (getText) =>
+          `<span lang="ru">${getText(false)}</span><span lang="en">${getText(true)}</span>`;
+        // Текст на текущем языке: для мест, где нельзя вставить HTML.
+        const translate = (russian, english) => (isEnglish() ? english : russian);
+
+        // Запятая в русских числах, точка в английских.
+        const formatDecimal = (text, en) => (en ? String(text) : String(text).replace('.', ','));
+        const byId = (id) => document.getElementById(id);
+
+        // Пределы расчёта: время в безразмерных единицах, число шагов, расстояние, после которого корабль считается улетевшим.
+        const MAX_TIME = 100;
+        const MAX_STEPS = 40000;
+        const EARLY_STEPS = 5000;
+        const CHECK_INTERVAL = 4000;
+        const ESCAPE_RADIUS = 10;
+
+        // Судьба корабля: 0 ещё считается, 1-4 упал на тело с этим номером, дальше так:
+        const FATE_ESCAPED = 5;
+        const FATE_FLYING = 6;
+        const FATE_FORBIDDEN = 7;
+        const STAR_NAMES = [
+          ['Синяя', 'Blue', 'синюю'],
+          ['Красная', 'Red', 'красную'],
+          ['Зелёная', 'Green', 'зелёную'],
+          ['Розовая', 'Pink', 'розовую'],
+        ];
+
+        // Система из одинаковых звёзд, стоящих по кругу. Радиус подобран так, чтобы она вращалась с угловой скоростью 1.
+        const makeStarRing = (count, name, jacobi) => {
+          let forceSum = 0;
+
+          for (let k = 1; k < count; k++) {
+            forceSum += 1 / Math.sin((Math.PI * k) / count) / 4;
+          }
+
+          const ringRadius = Math.cbrt(forceSum / count);
+
+          return {
+            name,
+            jacobi,
+            distanceKm: 0,
+            daysPerUnit: 0,
+            equalStars: true,
+            bodies: [...Array(count)].map((unused, k) => {
+              const angle = (2 * Math.PI * k) / count + (count === 2 ? Math.PI : 0);
+              const cleanZero = (value) => (Math.abs(value) < 1e-15 ? 0 : value);
+
+              return {
+                x: cleanZero(ringRadius * Math.cos(angle)),
+                y: cleanZero(ringRadius * Math.sin(angle)),
+                mass: 1 / count,
+                radius: 0.03,
+              };
+            }),
+            targets: [
+              STAR_NAMES.slice(0, count).map((starName) => `на ${starName[2]} звезду`),
+              STAR_NAMES.slice(0, count).map((starName) => `the ${starName[1].toLowerCase()} star`),
+            ],
+          };
+        };
+
+        // Все системы тел. Расстояние между телами, суммарная масса и угловая скорость равны 1.
+        const SYSTEMS = [
+          {
+            name: ['Земля и Луна', 'Earth and Moon'],
+            jacobi: 3.0,
+            distanceKm: 384400,
+            daysPerUnit: 4.3484,
+            bodies: [
+              {
+                x: -0.01215,
+                y: 0,
+                mass: 0.98785,
+                radius: 0.01657,
+              },
+              {
+                x: 0.98785,
+                y: 0,
+                mass: 0.01215,
+                radius: 0.00452,
+              },
+            ],
+            bodyNames: [
+              ['Земля', 'Луна'],
+              ['Earth', 'Moon'],
+            ],
+            targets: [
+              ['на Землю', 'на Луну'],
+              ['the Earth', 'the Moon'],
+            ],
+          },
+          makeStarRing(2, ['Две звезды', 'Two stars'], 3.2),
+          makeStarRing(3, ['Три звезды', 'Three stars'], 3.0),
+          makeStarRing(4, ['Четыре звезды', 'Four stars'], 3.2),
+        ];
+
+        const BODY_COLORS = ['#9db2f5', '#ff5a45', '#7fe8cb', '#ffb5d8'];
+
+        // Остановки экскурсии. ship: откуда на этой остановке стартует корабль.
+        const TOUR_STOPS = [
+          {
+            system: 0,
+            mode: 0,
+            center: [0.1, 0],
+            width: 3.4,
+            ship: [0.42, 0.93],
+            name: ['Наш дом', 'Home'],
+            text: [
+              'В центре Земля, справа Луна. Каждая точка картины — корабль, который отпустили и больше не трогали. Голубые упали на Землю, красные на Луну, жёлтые улетели навсегда. Тёмные до сих пор кружат.',
+              'The Earth is in the centre, the Moon to the right. Every point of the picture is a ship that was let go and never touched again. Blue ones fell to the Earth, red ones to the Moon, yellow ones left forever. The dark ones are still circling.',
+            ],
+          },
+          {
+            system: 0,
+            mode: 0,
+            center: [0.98, 0],
+            width: 0.5,
+            name: ['Лунная буря', 'Lunar storm'],
+            text: [
+              'Подлетаем к Луне. Рядом с ней её притяжение побеждает, и корабли падают прямо вниз. Но чуть дальше начинается перетягивание каната с Землёй, и ровный диск рвётся на языки.',
+              'We approach the Moon. Close by, its gravity wins and ships drop straight down. A little further out the tug of war with the Earth begins, and the smooth disc tears into tongues.',
+            ],
+          },
+          {
+            system: 0,
+            mode: 1,
+            jacobi: 3.0,
+            center: [0.42, 0],
+            width: 1.5,
+            ship: [0.32, 0.12],
+            name: ['Острова порядка', 'Islands of order'],
+            text: [
+              'Та же Земля и та же Луна, но теперь по вертикали отложена скорость. Чёрные острова — орбиты, которые не разрушаются. Вокруг них штормит хаос, а внутри тишина. Белые точки отмечают возвращения одного корабля.',
+              'The same Earth and Moon, but the vertical axis is now speed. The black islands are orbits that hold together. Chaos storms around them, yet inside it is quiet. White dots mark the returns of a single ship.',
+            ],
+          },
+          {
+            system: 1,
+            mode: 0,
+            center: [0, 0],
+            width: 3.4,
+            ship: [0.1, 1.02],
+            name: ['Танец двоих', 'Dance for two'],
+            text: [
+              'Заменим Землю и Луну двумя одинаковыми звёздами. Ни одна не главная, и узор это знает: поверните его на пол-оборота, и он совпадёт сам с собой, только синее станет красным.',
+              'Let us replace the Earth and the Moon with two identical stars. Neither is in charge, and the pattern knows it: turn it half way round and it matches itself, only blue becomes red.',
+            ],
+          },
+          {
+            system: 1,
+            mode: 0,
+            center: [0.35, 0.85],
+            width: 0.6,
+            name: ['Акварель', 'Watercolour'],
+            text: [
+              'Приблизимся к краю. Полосы похожи на разводы краски, и это не случайно: тяготение растягивает и складывает потоки кораблей так же, как ложка размешивает краску в воде.',
+              'We move closer to the edge. The stripes look like swirls of paint, and for a good reason: gravity stretches and folds streams of ships the way a spoon stirs paint into water.',
+            ],
+          },
+          {
+            system: 1,
+            mode: 0,
+            spin: 1,
+            center: [0, 0],
+            width: 3.6,
+            name: ['Водоворот', 'Whirlpool'],
+            text: [
+              'Те же две звезды, но теперь корабли на старте неподвижны относительно далёких звёзд, а пара кружится под ними. Одно изменённое правило, и вместо капель вырастают рукава.',
+              'The same two stars, but now the ships start motionless relative to the distant sky while the pair spins beneath them. One rule changed, and arms grow in place of droplets.',
+            ],
+          },
+          {
+            system: 2,
+            mode: 0,
+            spin: 1,
+            center: [0, 0],
+            width: 3.6,
+            name: ['Галактика', 'Galaxy'],
+            text: [
+              'Три звезды в вершинах вращающегося треугольника. Такое движение нашёл Лагранж в 1772 году. Узор похож на спиральную галактику, хотя настоящие рукава галактик рождаются иначе. Здесь каждый рукав — корабли, упавшие на одну из звёзд.',
+              'Three stars at the corners of a spinning triangle, a motion found by Lagrange in 1772. It resembles a spiral galaxy, though real galactic arms form differently. Here each arm is made of ships that fell onto one of the stars.',
+            ],
+          },
+          {
+            system: 2,
+            mode: 0,
+            center: [0.45, 0.95],
+            width: 0.6,
+            name: ['Отпечаток пальца', 'Fingerprint'],
+            text: [
+              'Линии становятся всё тоньше, и конца им не видно: приблизьтесь, и между двумя полосами найдётся третья. Соседние корабли здесь стартуют почти из одной точки, а финал у них разный. Это и называют хаосом.',
+              'The lines keep getting thinner with no end in sight: move closer and between two stripes you will find a third. Neighbouring ships here start from almost the same point, yet their endings differ. This is what we call chaos.',
+            ],
+          },
+          {
+            system: 3,
+            mode: 0,
+            center: [0, 0],
+            width: 0.7,
+            name: ['Вертушка', 'Pinwheel'],
+            text: [
+              'Самая середина между четырьмя звёздами. В центре все притяжения уравновешены, как у карандаша на острие. Малейший сдвиг решает, к какой звезде корабль упадёт, поэтому все четыре цвета сходятся в одной точке.',
+              'The very middle between four stars. At the centre all the pulls cancel out, like a pencil balanced on its tip. The slightest nudge decides which star a ship falls to, so all four colours meet at one point.',
+            ],
+          },
+          {
+            system: 3,
+            mode: 0,
+            spin: 1.4,
+            center: [0, 0],
+            width: 4.8,
+            name: ['Пластинка', 'Vinyl'],
+            text: [
+              'Закрутим корабли на старте ещё сильнее. Издалека они падают к звёздам по длинным дугам, и за время падения четвёрка успевает повернуться много раз. Каждый поворот оставляет дорожку, как на виниле.',
+              'Now we spin the ships harder at the start. They fall from afar along long arcs, and the four stars turn many times before they arrive. Every turn leaves a groove, as on a vinyl record.',
+            ],
+          },
+          {
+            system: 3,
+            mode: 0,
+            spin: 1,
+            center: [0, 0],
+            width: 3.8,
+            name: ['Один закон', 'One law'],
+            showEquation: 1,
+            text: [
+              'Всё, что вы видели, нарисовало одно правило: каждая звезда тянет корабль тем сильнее, чем он ближе. Ни случайности, ни художника. Мы только выбирали, откуда смотреть. Дальше можно бродить самим.',
+              'Everything you saw was drawn by one rule: each star pulls a ship harder the closer it gets. No randomness, no artist. We only chose where to look from. From here you can wander on your own.',
+            ],
+          },
+        ];
+
+        // Опыты из инструкции: сцена и точка, из которой стартует корабль.
+        const ISLANDS_SCENE = {
+          system: 0,
+          mode: 1,
+          jacobi: 3.0,
+          center: [-0.05, 0],
+          width: 2.6,
+        };
+
+        const EXPERIMENTS = [
+          [ISLANDS_SCENE, 0.32, 0],
+          [ISLANDS_SCENE, 0.18, 0],
+          [
+            {
+              system: 0,
+              mode: 0,
+              center: [0.1, 0],
+              width: 3.4,
+            },
+            0.50785,
+            0.8660254,
+          ],
+          [
+            {
+              system: 1,
+              mode: 0,
+              center: [0, 0],
+              width: 3.6,
+            },
+            0.02,
+            0.8660254,
+          ],
+          [
+            {
+              ...ISLANDS_SCENE,
+              jacobi: 3.2,
+            },
+          ],
+        ];
+
+        // Что сейчас показано. mode: 0 место старта, 1 сечение Пуанкаре.
+        const view = {
+          system: 0,
+          mode: 0,
+          push: [0, 0],
+          spin: 0,
+          jacobi: 3.0,
+          center: [0.1, 0],
+          width: 3.4,
+        };
+
+        let viewHistory = [];
+        let system = SYSTEMS[0];
+
+        // ---------- физика на CPU, float64 ----------
+        // Ускорение корабля во вращающейся системе: Кориолис, центробежная сила и притяжение тел.
+        function acceleration(x, y, vx, vy, out) {
+          let ax = 2 * vy + x;
+          let ay = -2 * vx + y;
+
+          for (const body of system.bodies) {
+            const dx = x - body.x;
+            const dy = y - body.y;
+            const squaredDistance = dx * dx + dy * dy;
+            const pull = body.mass / (squaredDistance * Math.sqrt(squaredDistance));
+            ax -= pull * dx;
+            ay -= pull * dy;
+          }
+
+          out[0] = ax;
+          out[1] = ay;
+        }
+
+        // Постоянная Якоби: сохраняется вдоль всего полёта.
+        const jacobiConstant = (x, y, vx, vy) => {
+          let total = x * x + y * y - vx * vx - vy * vy;
+
+          for (const body of system.bodies) {
+            total += (2 * body.mass) / Math.hypot(x - body.x, y - body.y);
+          }
+
+          return total;
+        };
+
+        // Начальное состояние корабля для точки карты. null значит, что старт здесь невозможен.
+        function initialState(worldX, worldY) {
+          if (!view.mode) {
+            return [
+              worldX,
+              worldY,
+              view.push[0] + view.spin * worldY,
+              view.push[1] - view.spin * worldX,
+            ];
+          }
+
+          const speedSquared = jacobiConstant(worldX, 0, 0, 0) - view.jacobi - worldY * worldY;
+          return speedSquared < 0 ? null : [worldX, 0, worldY, Math.sqrt(speedSquared)];
+        }
+
+        // Полный полёт одного корабля методом Рунге-Кутты 4-го порядка.
+        // path хранит тройки (x, y, время), crossings хранит пересечения оси y = 0 снизу вверх: (x, скорость по x, время).
+        function simulateFlight(state, maxTime, maxSteps, stepFactor) {
+          let [x, y, vx, vy] = state;
+          let time = 0;
+          let fate = FATE_FLYING;
+          let stepsTaken = 0;
+          const bodies = system.bodies;
+          const massFactors = bodies.map((body) => 1 / Math.sqrt(body.mass));
+          const path = [x, y, 0];
+          const crossings = [];
+          const a1 = [0, 0];
+          const a2 = [0, 0];
+          const a3 = [0, 0];
+          const a4 = [0, 0];
+          let savedX = x;
+          let savedY = y;
+
+          while (time < maxTime && stepsTaken++ < maxSteps) {
+            let step = 0.6 * stepFactor;
+            let hit = 0;
+
+            for (let i = 0; i < bodies.length; i++) {
+              const distance = Math.hypot(x - bodies[i].x, y - bodies[i].y);
+
+              if (distance < bodies[i].radius) {
+                hit = i + 1;
+                break;
+              }
+
+              step = Math.min(step, stepFactor * distance * Math.sqrt(distance) * massFactors[i]);
+            }
+
+            if (hit) {
+              fate = hit;
+              break;
+            }
+
+            if (x * x + y * y > ESCAPE_RADIUS * ESCAPE_RADIUS) {
+              fate = FATE_ESCAPED;
+              break;
+            }
+
+            const halfStep = step / 2;
+            acceleration(x, y, vx, vy, a1);
+            const vx2 = vx + halfStep * a1[0];
+            const vy2 = vy + halfStep * a1[1];
+            acceleration(x + halfStep * vx, y + halfStep * vy, vx2, vy2, a2);
+            const vx3 = vx + halfStep * a2[0];
+            const vy3 = vy + halfStep * a2[1];
+            acceleration(x + halfStep * vx2, y + halfStep * vy2, vx3, vy3, a3);
+            const vx4 = vx + step * a3[0];
+            const vy4 = vy + step * a3[1];
+            acceleration(x + step * vx3, y + step * vy3, vx4, vy4, a4);
+            const nextX = x + (step / 6) * (vx + 2 * vx2 + 2 * vx3 + vx4);
+            const nextY = y + (step / 6) * (vy + 2 * vy2 + 2 * vy3 + vy4);
+            const nextVx = vx + (step / 6) * (a1[0] + 2 * a2[0] + 2 * a3[0] + a4[0]);
+            const nextVy = vy + (step / 6) * (a1[1] + 2 * a2[1] + 2 * a3[1] + a4[1]);
+
+            if (y < 0 && nextY >= 0) {
+              const fraction = y / (y - nextY);
+              crossings.push(
+                x + fraction * (nextX - x),
+                vx + fraction * (nextVx - vx),
+                time + fraction * step,
+              );
+            }
+
+            x = nextX;
+            y = nextY;
+            vx = nextVx;
+            vy = nextVy;
+            time += step;
+
+            if (Math.abs(x - savedX) + Math.abs(y - savedY) > 0.012) {
+              path.push(x, y, time);
+              savedX = x;
+              savedY = y;
+            }
+          }
+
+          path.push(x, y, time);
+
+          return {
+            path,
+            crossings,
+            time,
+            fate,
+          };
+        }
+
+        // Пять точек Лагранжа. Для трёх и четырёх звёзд не считаются.
+        function findLagrangePoints() {
+          if (system.bodies.length > 2) {
+            return [];
+          }
+
+          const mass = system.bodies[1].mass;
+          const forceAlongAxis = (x) =>
+            x -
+            ((1 - mass) * (x + mass)) / Math.abs(x + mass) ** 3 -
+            (mass * (x - 1 + mass)) / Math.abs(x - 1 + mass) ** 3;
+          const findRoot = (left, right) => {
+            for (let i = 0; i < 60; i++) {
+              const middle = (left + right) / 2;
+
+              if (forceAlongAxis(middle) > 0) {
+                right = middle;
+              } else {
+                left = middle;
+              }
+            }
+
+            return (left + right) / 2;
+          };
+
+          return [
+            [findRoot(-mass + 1e-3, 1 - mass - 1e-3), 0],
+            [findRoot(1 - mass + 1e-3, 3), 0],
+            [findRoot(-3, -mass - 1e-3), 0],
+            [0.5 - mass, 0.8660254],
+            [0.5 - mass, -0.8660254],
+          ];
+        }
+
+        let lagrangePoints = findLagrangePoints();
+
+        // ---------- WebGL ----------
+        // Два холста: на нижнем карта, на верхнем подписи и траектории.
+        const mapCanvas = byId('map-canvas');
+        const overlayCanvas = byId('overlay');
+        const gl = mapCanvas.getContext('webgl2', {
+          alpha: false,
+          antialias: false,
+          preserveDrawingBuffer: true,
+          powerPreference: 'high-performance',
+        });
+
+        const gpuReady = gl && gl.getExtension('EXT_color_buffer_float');
+        const VERTEX_SHADER = `#version 300 es
+// Один треугольник, который накрывает весь экран.
+void main() {
+  vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+}`;
+        // Общее начало всех шейдеров: данные о телах и о текущем виде карты.
+        const shaderHeader = (bodyCount) => `#version 300 es
+precision highp float;
+precision highp sampler2D;
+
+const int BODY_COUNT = ${bodyCount};
+uniform vec2 bodyPosition[4];
+uniform vec2 bodyOffset[16];   // bodyOffset[4 * a + b] = положение тела a минус положение тела b
+uniform float bodyMass[4];
+uniform float bodyRadius[4];
+uniform int firstCounted;      // с какого тела считать наименьшее расстояние
+uniform vec2 resolution;
+uniform vec2 center;
+uniform float viewWidth;
+`;
+        // Начальное состояние каждого корабля.
+        // Положение хранится относительно ближайшего тела, иначе рядом с ним float32 теряет знаки.
+        // motion = (положение x, y; скорость x, y)
+        // state  = (время, судьба, наименьшее расстояние до тела, номер ближайшего тела)
+        const initShader = (bodyCount) =>
+          shaderHeader(bodyCount) +
+          `
+uniform vec2 push;
+uniform vec2 jitter;
+uniform vec2 centerFromBody[4];
+uniform float jacobi;
+uniform float spin;
+uniform int mode;
+
+layout(location = 0) out vec4 motion;
+layout(location = 1) out vec4 state;
+
+void main() {
+  vec2 offset = (gl_FragCoord.xy + jitter - 0.5 * resolution) * (viewWidth / resolution.x);
+  vec2 world = center + offset;
+  float sectionSpeed = world.y;
+
+  // В сечении Пуанкаре все корабли стартуют с оси y = 0.
+  if (mode == 1) {
+    offset.y = -center.y;
+    world.y = 0.0;
+  }
+
+  int nearest = 0;
+  float nearestDistance = 1e9;
+  float speedSquared = world.x * world.x - jacobi - sectionSpeed * sectionSpeed;
+  for (int i = 0; i < BODY_COUNT; i++) {
+    float distanceToBody = length(centerFromBody[i] + offset);
+    speedSquared += 2.0 * bodyMass[i] / distanceToBody;
+    if (distanceToBody < nearestDistance) {
+      nearestDistance = distanceToBody;
+      nearest = i;
+    }
+  }
+
+  vec2 velocity = push + spin * vec2(world.y, -world.x);
+  state = vec4(0.0, 0.0, 9.0, float(nearest));
+  if (mode == 1) {
+    velocity = vec2(sectionSpeed, sqrt(max(speedSquared, 0.0)));
+    if (speedSquared < 0.0) {
+      state.y = 7.0;   // запретная зона
+    }
+  }
+  motion = vec4(centerFromBody[nearest] + offset, velocity);
+}`;
+        // Несколько шагов Рунге-Кутты 4-го порядка для каждого корабля.
+        const stepShader = (bodyCount) =>
+          shaderHeader(bodyCount) +
+          `
+uniform sampler2D motionTexture;
+uniform sampler2D stateTexture;
+uniform int stepCount;
+
+layout(location = 0) out vec4 motion;
+layout(location = 1) out vec4 state;
+
+int origin;   // тело, от которого сейчас отсчитывается положение
+
+vec2 acceleration(vec2 position, vec2 velocity) {
+  vec2 coriolis = vec2(2.0 * velocity.y, -2.0 * velocity.x);
+  vec2 total = coriolis + (position + bodyPosition[origin]);
+  for (int i = 0; i < BODY_COUNT; i++) {
+    vec2 toShip = position + bodyOffset[origin * 4 + i];
+    float inverse = inversesqrt(dot(toShip, toShip));
+    total -= bodyMass[i] * inverse * inverse * inverse * toShip;
+  }
+  return total;
+}
+
+void main() {
+  ivec2 pixel = ivec2(gl_FragCoord.xy);
+  motion = texelFetch(motionTexture, pixel, 0);
+  state = texelFetch(stateTexture, pixel, 0);
+  if (state.y > 0.0) {
+    return;   // судьба этого корабля уже известна
+  }
+
+  vec2 position = motion.xy;
+  vec2 velocity = motion.zw;
+  origin = int(state.w + 0.5);
+
+  for (int n = 0; n < stepCount; n++) {
+    float stepSize = 0.03;
+    float originDistance = length(position);
+    int nearest = origin;
+    int hit = 0;
+
+    // Чем ближе тело, тем мельче шаг.
+    for (int i = 0; i < BODY_COUNT; i++) {
+      float distanceToBody = length(position + bodyOffset[origin * 4 + i]);
+      if (distanceToBody < bodyRadius[i]) {
+        hit = i + 1;
+      }
+      if (i >= firstCounted) {
+        state.z = min(state.z, distanceToBody);
+      }
+      if (distanceToBody < 0.35 && distanceToBody < 0.8 * originDistance) {
+        nearest = i;
+        originDistance = distanceToBody;
+      }
+      stepSize = min(stepSize, 0.05 * distanceToBody * sqrt(distanceToBody / bodyMass[i]));
+    }
+
+    if (hit > 0) {
+      state.y = float(hit);   // упал
+      break;
+    }
+    vec2 world = position + bodyPosition[origin];
+    if (dot(world, world) > ${ESCAPE_RADIUS * ESCAPE_RADIUS}.0) {
+      state.y = 5.0;   // улетел
+      break;
+    }
+    if (state.x > ${MAX_TIME}.0) {
+      state.y = 6.0;   // время вышло, ещё летает
+      break;
+    }
+
+    if (nearest != origin) {
+      position += bodyOffset[origin * 4 + nearest];
+      origin = nearest;
+    }
+
+    float halfStep = 0.5 * stepSize;
+    vec2 a1 = acceleration(position, velocity);
+    vec2 v2 = velocity + halfStep * a1;
+    vec2 a2 = acceleration(position + halfStep * velocity, v2);
+    vec2 v3 = velocity + halfStep * a2;
+    vec2 a3 = acceleration(position + halfStep * v2, v3);
+    vec2 v4 = velocity + stepSize * a3;
+    vec2 a4 = acceleration(position + stepSize * v3, v4);
+
+    position += stepSize / 6.0 * (velocity + 2.0 * (v2 + v3) + v4);
+    velocity += stepSize / 6.0 * (a1 + 2.0 * (a2 + a3) + a4);
+    state.x += stepSize;
+  }
+
+  state.w = float(origin);
+  motion = vec4(position, velocity);
+}`;
+        // Превращает судьбу и время полёта в цвет.
+        const COLOR_SHADER =
+          shaderHeader(2) +
+          `
+uniform sampler2D stateTexture;
+uniform sampler2D imageTexture;
+uniform float progress;
+uniform float hasPreviousImage;
+uniform vec3 previousView;
+out vec4 color;
+
+const vec3 INK = vec3(0.047, 0.039, 0.122);
+const vec3 PURPLE = vec3(0.33, 0.20, 0.60);
+
+void main() {
+  vec4 state = texelFetch(stateTexture, ivec2(gl_FragCoord.xy), 0);
+  float fate = state.y;
+  float age = clamp(log2(1.0 + state.x) / 6.66, 0.0, 1.0);   // время в логарифмическом масштабе
+  float rings = 0.5 + 0.5 * cos(state.x * 3.1);              // кольца равного времени
+  float shade = smoothstep(0.05, 0.85, age);
+  float ringShade = 0.93 + 0.07 * rings;
+  vec3 orbitColor = mix(PURPLE, INK, smoothstep(0.0, 0.55, state.z));
+  vec3 result;
+
+  if (fate == 1.0) {          // синее тело
+    result = mix(vec3(0.70, 0.80, 1.0), vec3(0.04, 0.13, 0.62), shade) * ringShade;
+  } else if (fate == 2.0) {   // красное тело
+    result = mix(vec3(1.0, 0.36, 0.28), vec3(0.62, 0.04, 0.16), age * age);
+  } else if (fate == 3.0) {   // зелёное тело
+    result = mix(vec3(0.55, 0.95, 0.85), vec3(0.0, 0.36, 0.40), shade) * ringShade;
+  } else if (fate == 4.0) {   // розовое тело
+    result = mix(vec3(1.0, 0.75, 0.88), vec3(0.62, 0.08, 0.45), shade) * ringShade;
+  } else if (fate == 5.0) {   // улетел
+    result = mix(vec3(1.0, 0.93, 0.62), vec3(0.97, 0.52, 0.05), smoothstep(0.25, 0.95, age));
+    result *= 0.94 + 0.06 * rings;
+  } else if (fate == 6.0) {   // ещё летает
+    result = orbitColor;
+  } else if (fate == 7.0) {   // запретная зона, штриховка
+    float stripe = step(0.5, fract((gl_FragCoord.x + gl_FragCoord.y) / 14.0));
+    result = mix(INK, vec3(1.0), 0.12 + 0.05 * stripe);
+  } else {                    // ещё считается
+    result = mix(INK, orbitColor, progress);
+
+    // Пока нового цвета нет, показываем прежнюю картинку, сдвинутую под новый вид.
+    if (hasPreviousImage > 0.5) {
+      vec2 world = center + (gl_FragCoord.xy - 0.5 * resolution) * (viewWidth / resolution.x);
+      vec2 uv = (world - previousView.xy) / previousView.z;
+      uv.y *= resolution.x / resolution.y;
+      uv += 0.5;
+      if (all(greaterThan(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)))) {
+        result = mix(texture(imageTexture, uv).rgb, result, smoothstep(0.35, 1.0, progress));
+      }
+    }
+  }
+
+  color = vec4(result, 1.0);
+}`;
+        // Усредняет несколько проходов: так сглаживаются края.
+        const AVERAGE_SHADER =
+          shaderHeader(2) +
+          `
+uniform sampler2D imageTexture;
+out vec4 color;
+
+void main() {
+  vec4 total = texelFetch(imageTexture, ivec2(gl_FragCoord.xy), 0);
+  color = vec4(total.rgb / max(total.a, 1.0), 1.0);
+}`;
+        // Состояние расчёта карты.
+        let nextCheck = EARLY_STEPS;
+        let checkBuffer = null;
+        let colorProgram;
+        let averageProgram;
+        let textures = {};
+        let framebuffers = {};
+        let mapWidth = 1;
+        let mapHeight = 1;
+        let currentBuffer = 0;
+        let stepsDone = 0;
+        let passIndex = 0;
+        let mapDone = false;
+        let stepsPerFrame = 24;
+        let previousView = null;
+        let pixelStates = null;
+        let mapShown = false;
+
+        // Компилирует шейдер и запоминает адреса его параметров.
+        function createProgram(fragmentSource) {
+          const program = gl.createProgram();
+          for (const [type, source] of [
+            [gl.VERTEX_SHADER, VERTEX_SHADER],
+            [gl.FRAGMENT_SHADER, fragmentSource],
+          ]) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+              throw Error(gl.getShaderInfoLog(shader));
+            }
+
+            gl.attachShader(program, shader);
+          }
+
+          gl.linkProgram(program);
+          const uniforms = {};
+
+          for (
+            let i = 0, count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+            i < count;
+            i++
+          ) {
+            const name = gl.getActiveUniform(program, i).name;
+            uniforms[name.replace('[0]', '')] = gl.getUniformLocation(program, name);
+          }
+
+          return {
+            program,
+            uniforms,
+          };
+        }
+
+        // Текстура размером с карту.
+        function createTexture(format, smooth) {
+          const texture = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.texStorage2D(gl.TEXTURE_2D, 1, format, mapWidth, mapHeight);
+          const filter = smooth ? gl.LINEAR : gl.NEAREST;
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          return texture;
+        }
+
+        // Буфер, который рисует в указанные текстуры.
+        function createFramebuffer(...attachments) {
+          const framebuffer = gl.createFramebuffer();
+          gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+          attachments.forEach((texture, i) =>
+            gl.framebufferTexture2D(
+              gl.FRAMEBUFFER,
+              gl.COLOR_ATTACHMENT0 + i,
+              gl.TEXTURE_2D,
+              texture,
+              0,
+            ),
+          );
+
+          gl.drawBuffers(attachments.map((unused, i) => gl.COLOR_ATTACHMENT0 + i));
+          return framebuffer;
+        }
+
+        // Создаёт все текстуры заново под текущий размер карты.
+        function allocateBuffers() {
+          for (const key in textures) {
+            gl.deleteTexture(textures[key]);
+          }
+
+          for (const key in framebuffers) {
+            gl.deleteFramebuffer(framebuffers[key]);
+          }
+
+          mapCanvas.width = mapWidth;
+          mapCanvas.height = mapHeight;
+
+          for (const i of [0, 1]) {
+            textures['motion' + i] = createTexture(gl.RGBA32F);
+            textures['state' + i] = createTexture(gl.RGBA32F);
+            framebuffers[i] = createFramebuffer(textures['motion' + i], textures['state' + i]);
+          }
+
+          textures.sum = createTexture(gl.RGBA16F);
+          framebuffers.sum = createFramebuffer(textures.sum);
+          textures.previousImage = createTexture(gl.RGB8, 1);
+          previousView = null;
+        }
+
+        // Включает шейдер и передаёт ему общие параметры.
+        function useProgram(shaderProgram, target) {
+          gl.useProgram(shaderProgram.program);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+          gl.viewport(0, 0, mapWidth, mapHeight);
+          const uniforms = shaderProgram.uniforms;
+
+          if (uniforms.bodyMass) {
+            setBodyUniforms(uniforms);
+          }
+
+          gl.uniform2f(uniforms.resolution, mapWidth, mapHeight);
+          gl.uniform2f(uniforms.center, ...view.center);
+          gl.uniform1f(uniforms.viewWidth, view.width);
+          return uniforms;
+        }
+
+        // Передаёт шейдеру положения, массы и радиусы тел.
+        function setBodyUniforms(uniforms) {
+          const bodies = system.bodies;
+          const count = bodies.length;
+          const offsets = [];
+
+          for (let from = 0; from < 4; from++) {
+            for (let i = 0; i < 4; i++) {
+              if (from < count && i < count) {
+                offsets.push(bodies[from].x - bodies[i].x, bodies[from].y - bodies[i].y);
+              } else {
+                offsets.push(0, 0);
+              }
+            }
+          }
+
+          const padToFour = (getValue, filler) =>
+            Array.from(
+              {
+                length: 4,
+              },
+              (unused, i) => (i < count ? getValue(bodies[i]) : filler),
+            ).flat();
+          gl.uniform2fv(
+            uniforms.bodyPosition,
+            padToFour((body) => [body.x, body.y], [0, 0]),
+          );
+
+          gl.uniform2fv(uniforms.bodyOffset, offsets);
+          gl.uniform1fv(
+            uniforms.bodyMass,
+            padToFour((body) => body.mass, 1),
+          );
+
+          gl.uniform1fv(
+            uniforms.bodyRadius,
+            padToFour((body) => body.radius, 0),
+          );
+
+          gl.uniform1i(uniforms.firstCounted, system.equalStars ? 0 : 1);
+
+          if (uniforms.centerFromBody) {
+            gl.uniform2fv(
+              uniforms.centerFromBody,
+              padToFour((body) => [view.center[0] - body.x, view.center[1] - body.y], [9, 9]),
+            );
+          }
+        }
+
+        const programCache = {};
+
+        // Шейдеры расчёта для нынешнего числа тел. Компилируются один раз.
+        const simulationPrograms = () =>
+          (programCache[system.bodies.length] ||= {
+            init: createProgram(initShader(system.bodies.length)),
+            step: createProgram(stepShader(system.bodies.length)),
+          });
+        function bindTexture(unit, texture, location) {
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.uniform1i(location, unit);
+        }
+
+        const drawFullScreen = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        // Сдвиги пикселя в каждом проходе, нужны для сглаживания. Точки разбросаны по всему пикселю,
+        // чтобы края сглаживались одинаково в любом направлении.
+        const PIXEL_JITTER = [
+          [0, 0],
+          [0.25, -0.4],
+          [-0.4, 0.15],
+          [0.4, 0.35],
+          [-0.15, -0.25],
+        ];
+
+        // Ставит все корабли на старт.
+        function startPass() {
+          const uniforms = useProgram(simulationPrograms().init, framebuffers[0]);
+          gl.uniform1f(uniforms.spin, view.spin);
+          gl.uniform2f(uniforms.push, ...view.push);
+          gl.uniform2f(uniforms.jitter, ...PIXEL_JITTER[passIndex]);
+          gl.uniform1f(uniforms.jacobi, view.jacobi);
+          gl.uniform1i(uniforms.mode, view.mode);
+          drawFullScreen();
+          currentBuffer = 0;
+          stepsDone = 0;
+          nextCheck = EARLY_STEPS;
+        }
+
+        let lastView = '';
+        let needsRestart = true;
+        let snapshotRequested = false;
+
+        // Вид изменился: на следующем кадре карта начнёт считаться заново.
+        function requestRestart() {
+          needsRestart = true;
+          pixelStates = null;
+
+          if (snapshotRequested) {
+            snapshotRequested = false;
+            byId('note').textContent = '';
+          }
+        }
+
+        // Запоминает прежнюю картинку и начинает новую карту.
+        function beginMap() {
+          needsRestart = false;
+
+          if (!gpuReady) {
+            return;
+          }
+
+          if (mapShown && (stepsDone > EARLY_STEPS * 0.5 || passIndex > 0)) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, textures.previousImage);
+            gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, mapWidth, mapHeight);
+            previousView = lastView;
+          }
+
+          passIndex = 0;
+          mapDone = false;
+          pixelStates = null;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffers.sum);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          startPass();
+          lastView = [...view.center, view.width];
+        }
+
+        // Продвигает все корабли на count шагов. Текстуры меняются ролями: из одной читаем, в другую пишем.
+        function advanceShips(count) {
+          const uniforms = useProgram(simulationPrograms().step, framebuffers[1 - currentBuffer]);
+
+          while (count > 0) {
+            const portion = Math.min(count, 24);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffers[1 - currentBuffer]);
+            bindTexture(0, textures['motion' + currentBuffer], uniforms.motionTexture);
+            bindTexture(1, textures['state' + currentBuffer], uniforms.stateTexture);
+            gl.uniform1i(uniforms.stepCount, portion);
+            drawFullScreen();
+            currentBuffer = 1 - currentBuffer;
+            stepsDone += portion;
+            count -= portion;
+          }
+        }
+
+        // Раскрашивает карту по судьбам кораблей.
+        function paintMap(target) {
+          const uniforms = useProgram(colorProgram, target);
+          bindTexture(0, textures['state' + currentBuffer], uniforms.stateTexture);
+          bindTexture(1, textures.previousImage, uniforms.imageTexture);
+          gl.uniform1f(uniforms.progress, Math.min(1, stepsDone / EARLY_STEPS));
+          gl.uniform1f(uniforms.hasPreviousImage, previousView ? 1 : 0);
+          gl.uniform3f(uniforms.previousView, ...(previousView || [0, 0, 1]));
+          drawFullScreen();
+        }
+
+        // Копирует состояния всех пикселей из видеопамяти.
+        function readStatesInto(buffer) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffers[currentBuffer]);
+          gl.readBuffer(gl.COLOR_ATTACHMENT1);
+          gl.readPixels(0, 0, mapWidth, mapHeight, gl.RGBA, gl.FLOAT, buffer);
+        }
+
+        // Все ли корабли закончили полёт. Пиксели пересчитываются честно, на процессоре:
+        // запрос к видеокарте (occlusion query) был бы быстрее, но мог ответить «да» раньше времени,
+        // и тогда на карте оставался недосчитанный круг.
+        function allPixelsFinished() {
+          let states;
+
+          if (passIndex === 0) {
+            // Первый проход: заодно обновляем статистику.
+            pixelStates = pixelStates || new Float32Array(mapWidth * mapHeight * 4);
+            states = pixelStates;
+            readStatesInto(states);
+
+            // Во время расчёта 4K на карте только маленькая плитка, её статистика не нужна.
+            if (!exportJob) {
+              updateStats();
+            }
+          } else {
+            if (!checkBuffer || checkBuffer.length !== mapWidth * mapHeight * 4) {
+              checkBuffer = new Float32Array(mapWidth * mapHeight * 4);
+            }
+
+            states = checkBuffer;
+            readStatesInto(states);
+          }
+
+          for (let i = 1; i < states.length; i += 4) {
+            if (states[i] === 0) {
+              return false;
+            }
+          }
+
+          return true;
+        }
+
+        // Работа с картой за один кадр. Число шагов подстраивается под скорость видеокарты.
+        function computeMap(frameTime) {
+          if (needsRestart) {
+            beginMap();
+          }
+
+          if (mapDone || !gpuReady) {
+            return;
+          }
+
+          if (frameTime < 22) {
+            stepsPerFrame = Math.min(1200, stepsPerFrame * 1.15);
+          } else if (frameTime > 34) {
+            stepsPerFrame = Math.max(8, stepsPerFrame * 0.7);
+          }
+
+          advanceShips(Math.min(MAX_STEPS - stepsDone, Math.round(stepsPerFrame)));
+
+          if (stepsDone >= nextCheck && stepsDone < MAX_STEPS) {
+            nextCheck = stepsDone + CHECK_INTERVAL;
+
+            if (allPixelsFinished()) {
+              stepsDone = MAX_STEPS;
+            }
+          }
+
+          if (!passIndex) {
+            paintMap(null);
+          }
+
+          mapShown = true;
+
+          if (stepsDone >= MAX_STEPS) {
+            if (!passIndex) {
+              allPixelsFinished();
+            }
+
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE);
+            paintMap(framebuffers.sum);
+            gl.disable(gl.BLEND);
+            const uniforms = useProgram(averageProgram, null);
+            bindTexture(0, textures.sum, uniforms.imageTexture);
+            drawFullScreen();
+
+            if (++passIndex < PIXEL_JITTER.length) {
+              startPass();
+            } else {
+              mapDone = true;
+
+              if (snapshotRequested) {
+                takeSnapshot();
+              }
+            }
+          }
+
+          byId('progress').style.width = mapDone
+            ? 0
+            : (passIndex ? 100 : (stepsDone / MAX_STEPS) * 100) + '%';
+        }
+
+        // ---------- статистика ----------
+        let fateRows = [];
+
+        // Доли кораблей с каждой судьбой.
+        function updateStats() {
+          const counts = Array(8).fill(0);
+
+          for (let i = 1; i < pixelStates.length; i += 4) {
+            counts[pixelStates[i]]++;
+          }
+
+          // Кому не хватило шагов, тот летает по тесной орбите у самого тела. Проверка на выборке
+          // таких кораблей с запасом шагов показала: до конца расчёта они не падают и не улетают.
+          if (stepsDone >= MAX_STEPS) {
+            counts[FATE_FLYING] += counts[0];
+            counts[0] = 0;
+          }
+
+          const total = counts.reduce((sum, count) => sum + count, 0) - counts[FATE_FORBIDDEN] || 1;
+
+          for (const row of fateRows) {
+            const percent = (counts[row] / total) * 100;
+            byId('fate-share-' + row).innerHTML = bilingual((en) =>
+              formatDecimal(
+                percent > 0 && percent < 0.1
+                  ? '&lt;0.1%'
+                  : percent.toFixed(percent && percent < 10 ? 1 : 0) + '%',
+                en,
+              ),
+            );
+          }
+
+          byId('fate-bar-0').parentNode.hidden = !counts[0];
+        }
+
+        // Строки статистики для выбранной системы.
+        function buildFateRows() {
+          const bodyCount = system.bodies.length;
+          const rowName = (row) => {
+            if (row >= 1 && row <= bodyCount) {
+              return bilingual((en) =>
+                en ? 'Hit ' + system.targets[1][row - 1] : 'Упали ' + system.targets[0][row - 1],
+              );
+            }
+
+            if (row === FATE_ESCAPED) {
+              return bilingual((en) => (en ? 'Escaped' : 'Улетели'));
+            }
+
+            if (row === FATE_FLYING) {
+              return bilingual((en) => (en ? 'Still flying' : 'Ещё летают'));
+            }
+
+            return bilingual((en) => (en ? 'Still computing' : 'Ещё считаются'));
+          };
+
+          const colors = {
+            0: '#8f8c99',
+            [FATE_ESCAPED]: '#ffb43c',
+            [FATE_FLYING]: '#4b2c91',
+          };
+
+          fateRows = [
+            ...system.bodies.map((unused, index) => index + 1),
+            FATE_ESCAPED,
+            FATE_FLYING,
+            0,
+          ];
+          byId('fates').innerHTML = fateRows
+            .map(
+              (row) =>
+                `<div class="fate-row"${row ? '' : ' hidden'}><span>${rowName(row)}</span><i id="fate-bar-${row}" style="background:${colors[row] || BODY_COLORS[row - 1]}"></i><b id="fate-share-${row}">…</b></div>`,
+            )
+            .join('');
+        }
+
+        // ---------- виды, управление ----------
+        // Короткое сообщение внизу карты, исчезает через 5 секунд.
+        const showNote = (russian, english) => {
+          byId('note').innerHTML = bilingual((en) => (en ? english : russian));
+          clearTimeout(showNote.timer);
+          showNote.timer = setTimeout(() => (byId('note').textContent = ''), 5000);
+        };
+
+        // Запоминает вид для кнопки «Назад».
+        const rememberView = () => {
+          viewHistory.push([...view.center, view.width]);
+
+          if (viewHistory.length > 60) {
+            viewHistory.shift();
+          }
+        };
+
+        let cameraMove = null;
+        const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
+        const MIN_WIDTH = 0.0015;
+
+        // Плавный перелёт к новому виду.
+        function moveCamera(center, width, duration = 1100) {
+          cameraMove = {
+            duration,
+            from: [...view.center, view.width],
+            to: [...center, width],
+            startedAt: performance.now(),
+          };
+        }
+
+        // Меняет масштаб так, чтобы точка под курсором осталась на месте.
+        function zoomAround(screenX, screenY, factor) {
+          const newWidth = Math.min(12, Math.max(MIN_WIDTH, view.width * factor));
+          const ratio = newWidth / view.width;
+
+          if (factor < 1 && newWidth === MIN_WIDTH && view.width === MIN_WIDTH) {
+            showNote(
+              'Глубже нельзя: у float32 заканчиваются знаки после запятой.',
+              'This is as deep as it goes: float32 is running out of digits.',
+            );
+          }
+
+          const anchor = screenToWorld(screenX, screenY);
+          view.center = [
+            anchor[0] + (view.center[0] - anchor[0]) * ratio,
+            anchor[1] + (view.center[1] - anchor[1]) * ratio,
+          ];
+
+          view.width = newWidth;
+          requestRestart();
+        }
+
+        const viewportSize = () => [overlayCanvas.clientWidth, overlayCanvas.clientHeight];
+
+        // Пиксели экрана в координаты системы.
+        const screenToWorld = (screenX, screenY) => {
+          const [screenWidth, screenHeight] = viewportSize();
+          const scale = view.width / screenWidth;
+          return [
+            view.center[0] + (screenX - screenWidth / 2) * scale,
+            view.center[1] - (screenY - screenHeight / 2) * scale,
+          ];
+        };
+
+        // Координаты системы в пиксели экрана.
+        const worldToScreen = (x, y) => {
+          const [screenWidth, screenHeight] = viewportSize();
+          const scale = screenWidth / view.width;
+          return [
+            (x - view.center[0]) * scale + screenWidth / 2,
+            screenHeight / 2 - (y - view.center[1]) * scale,
+          ];
+        };
+
+        // Ищет участок, где судьбы сильнее всего перемешаны, и приближает его.
+        // Перемешанность оценивается энтропией, а слишком шумные участки отбрасываются.
+        function diveIntoChaos() {
+          if (!pixelStates) {
+            showNote(
+              'Карта ещё проявляется, подождите немного.',
+              'The map is still developing, give it a moment.',
+            );
+
+            return;
+          }
+
+          if (view.width < MIN_WIDTH * 4) {
+            showNote(
+              'Это дно точности float32. Всплываем.',
+              'This is the bottom of float32 precision. Surfacing.',
+            );
+
+            viewHistory = [];
+            goHome();
+            return;
+          }
+
+          const blockSize = Math.max(12, Math.round(mapWidth / 14));
+          const candidates = [];
+
+          for (let blockY = 0; blockY + blockSize <= mapHeight; blockY += blockSize >> 1) {
+            for (let blockX = 0; blockX + blockSize <= mapWidth; blockX += blockSize >> 1) {
+              const counts = Array(8).fill(0);
+              let edges = 0;
+              let samples = 0;
+
+              for (let y = blockY; y < blockY + blockSize - 2; y += 2) {
+                for (let x = blockX; x < blockX + blockSize - 2; x += 2) {
+                  const index = (y * mapWidth + x) * 4 + 1;
+                  const fate = pixelStates[index] || FATE_FLYING;
+                  counts[fate]++;
+                  samples++;
+
+                  if (fate !== (pixelStates[index + 8] || FATE_FLYING)) {
+                    edges++;
+                  }
+                }
+              }
+
+              if (counts[FATE_FORBIDDEN]) {
+                continue;
+              }
+
+              let entropy = 0;
+
+              for (const count of counts) {
+                if (count) {
+                  entropy -= (count / samples) * Math.log(count / samples);
+                }
+              }
+
+              candidates.push([
+                entropy * (1 - Math.min(1, Math.abs(edges / samples - 0.22) * 2.2)),
+                blockX + blockSize / 2,
+                blockY + blockSize / 2,
+              ]);
+            }
+          }
+
+          candidates.sort((first, second) => second[0] - first[0]);
+          const target = candidates[Math.floor(Math.random() * Math.min(8, candidates.length))];
+
+          if (!target || target[0] < 0.05) {
+            showNote(
+              'Здесь слишком спокойно. Отдалитесь и попробуйте ещё раз.',
+              'It is too calm here. Zoom out and try again.',
+            );
+
+            return;
+          }
+
+          rememberView();
+          const scale = view.width / mapWidth;
+          moveCamera(
+            [
+              view.center[0] + (target[1] - mapWidth / 2) * scale,
+              view.center[1] + (target[2] - mapHeight / 2) * scale,
+            ],
+            Math.max(MIN_WIDTH, view.width / 4.5),
+          );
+        }
+
+        function goHome() {
+          const home = view.mode
+            ? [[-0.05, 0], system.equalStars ? 3.2 : 2.6]
+            : system.equalStars
+              ? [[0, 0], 3.6]
+              : [[0.1, 0], 3.4];
+          moveCamera(home[0], fitWidth(home[1]));
+        }
+
+        // Ширина вида, при которой картина помещается и на широком экране.
+        const fitWidth = (width) => {
+          const [screenWidth, screenHeight] = viewportSize();
+          return Math.max(width, ((width / 1.4) * screenWidth) / screenHeight);
+        };
+
+        // Обновляет все подписи и кнопки боковой панели.
+        function updatePanel() {
+          const setPressed = (id, pressed) => byId(id).setAttribute('aria-pressed', pressed);
+          setPressed('mode-start', !view.mode);
+          setPressed('mode-section', !!view.mode);
+          byId('push-section').hidden = byId('spin-section').hidden = !!view.mode;
+          byId('jacobi-section').hidden = !view.mode;
+          [...byId('systems').children].forEach((button, index) =>
+            button.setAttribute('aria-pressed', index === view.system),
+          );
+
+          byId('intro').innerHTML = bilingual((en) =>
+            en
+              ? 'Every pixel is a ship. Its colour tells how the flight ended. Click any of them to launch it.'
+              : 'Каждый пиксель — корабль. Цвет говорит, чем закончился его полёт. Нажмите на любой, чтобы запустить.',
+          );
+
+          byId('axes-note').innerHTML = view.mode
+            ? bilingual((en) =>
+                en
+                  ? `Across: position on the ${system.equalStars ? 'horizontal symmetry axis' : 'Earth–Moon line'}. Up: velocity along that line. Black islands are mostly stable orbits. After a launch, dots mark where the ship returns.`
+                  : `По горизонтали место на ${system.equalStars ? 'горизонтальной оси симметрии' : 'линии Земля–Луна'}, по вертикали скорость вдоль неё. Чёрные острова в основном устойчивые орбиты. После запуска точки отметят возвращения корабля.`,
+              )
+            : bilingual((en) =>
+                en
+                  ? 'Position in the orbital plane. The view rotates with the bodies, so they stand still.' +
+                    (lagrangePoints.length ? ' L1–L5 are the Lagrange points.' : '')
+                  : 'Место в плоскости орбиты. Картинка вращается вместе с телами, поэтому они стоят на месте.' +
+                    (lagrangePoints.length ? ' L1–L5 — точки Лагранжа.' : ''),
+              );
+          byId('frame-rotating').innerHTML = bilingual((en) =>
+            en ? 'Rotate together' : 'Вращаться вместе',
+          );
+
+          byId('jacobi-value').innerHTML = bilingual((en) =>
+            formatDecimal(view.jacobi.toFixed(3), en),
+          );
+          byId('jacobi-slider').value = view.jacobi;
+          const [level1, level2, level3, level4] = lagrangePoints.map((point) =>
+            jacobiConstant(point[0], point[1], 0, 0),
+          );
+
+          // Сколько проходов уже открыто при такой энергии.
+          let index = 4;
+
+          if (view.jacobi > level1) {
+            index = 0;
+          } else if (view.jacobi > level2) {
+            index = 1;
+          } else if (view.jacobi > level3) {
+            index = 2;
+          } else if (view.jacobi > level4) {
+            index = 3;
+          }
+
+          byId('jacobi-note').innerHTML = !lagrangePoints.length
+            ? bilingual((en) =>
+                en
+                  ? 'The smaller C is, the more energy the ships have and the wider the passages between the stars.'
+                  : 'Чем меньше C, тем больше энергии у кораблей и тем шире проходы между звёздами.',
+              )
+            : bilingual(
+                (en) =>
+                  [
+                    [
+                      'Горловина у L1 закрыта: перелететь от одного тела к другому нельзя.',
+                      'Открыт проход между телами через L1.',
+                      'Открыт и выход наружу через L2.',
+                      'Открыта и L3. Запретные зоны остались только вокруг L4 и L5.',
+                      'Запретных зон в плоскости орбиты больше нет.',
+                    ],
+                    [
+                      'The neck at L1 is closed: no passage from one body to the other.',
+                      'The passage between the bodies through L1 is open.',
+                      'The exit through L2 is open too.',
+                      'L3 is open too. Forbidden zones remain only around L4 and L5.',
+                      'No forbidden zones are left in the orbital plane.',
+                    ],
+                  ][+en][index],
+              );
+          const pushSpeed = Math.hypot(...view.push);
+          byId('push-value').innerHTML = bilingual((en) =>
+            pushSpeed < 1e-9
+              ? en
+                ? 'No extra push'
+                : 'Без толчка'
+              : system.distanceKm
+                ? formatDecimal(
+                    ((pushSpeed * system.distanceKm) / (system.daysPerUnit * 86400)).toFixed(2),
+                    en,
+                  ) + (en ? ' km/s' : ' км/с')
+                : formatDecimal(pushSpeed.toFixed(2), en) +
+                  (en ? ' of orbital speed' : ' орбитальной'),
+          );
+
+          drawPushPad();
+          byId('spin-slider').value = view.spin;
+          byId('spin-value').innerHTML = bilingual((en) => formatDecimal(view.spin.toFixed(2), en));
+          byId('spin-note').innerHTML = bilingual((en) =>
+            Math.abs(view.spin) < 0.005
+              ? en
+                ? 'Ships start at rest relative to the bodies.'
+                : 'Корабли на старте неподвижны относительно тел.'
+              : Math.abs(view.spin - 1) < 0.005
+                ? en
+                  ? 'Ships start at rest relative to the distant stars.'
+                  : 'Корабли на старте неподвижны относительно далёких звёзд.'
+                : en
+                  ? '0 is at rest relative to the bodies, 1 relative to the distant stars.'
+                  : '0 — покой относительно тел, 1 — относительно далёких звёзд.',
+          );
+
+          document.title = translate('Миллион кораблей', 'A million ships');
+          for (const [id, russian, english] of [
+            [
+              'overlay',
+              'Карта судеб кораблей. Стрелки двигают карту, плюс и минус меняют масштаб, Enter запускает корабль из центра.',
+              'Map of ship fates. Arrows move it, plus and minus zoom, Enter launches a ship from the centre.',
+            ],
+            ['flight', 'Траектория корабля', 'Ship trajectory'],
+            [
+              'push-pad',
+              'Вектор начальной скорости, меняется стрелками',
+              'Starting velocity vector, change with arrow keys',
+            ],
+            ['back', 'Предыдущий вид', 'Previous view'],
+            ['zoom-in', 'Приблизить', 'Zoom in'],
+            ['zoom-out', 'Отдалить', 'Zoom out'],
+            ['lang', 'Switch to English', 'Переключить на русский'],
+          ]) {
+            byId(id).setAttribute('aria-label', translate(russian, english));
+          }
+        }
+
+        // Переключает систему тел.
+        function selectSystem(index) {
+          view.system = index;
+          system = SYSTEMS[index];
+          lagrangePoints = findLagrangePoints();
+          buildFateRows();
+          ship = null;
+          hoverFlight = null;
+          showIdleLog();
+          previousView = null;
+        }
+
+        // Показывает готовую сцену: систему, режим, закрутку и вид.
+        function showScene(stop) {
+          selectSystem(stop.system);
+          view.mode = stop.mode;
+          view.push = [0, 0];
+          view.spin = stop.spin || 0;
+          view.jacobi = stop.jacobi || system.jacobi;
+          view.center = [...stop.center];
+          view.width = fitWidth(stop.width);
+          viewHistory = [];
+          cameraMove = null;
+          updatePanel();
+          mapShown = false;
+          requestRestart();
+        }
+
+        // ---------- корабль ----------
+        let ship = null;
+        let hoverFlight = null;
+        let inertialFrame = false;
+
+        // Подсказка, пока корабль не запущен.
+        const showIdleLog = () =>
+          (byId('log').innerHTML =
+            '<p class="hint">' +
+            bilingual((en) =>
+              system.distanceKm
+                ? en
+                  ? 'Click the map. A twin takes off with the ship, just one kilometre away.'
+                  : 'Нажмите на карту. Вместе с кораблём стартует двойник, сдвинутый всего на километр.'
+                : en
+                  ? 'Click the map. A twin takes off with the ship, almost from the same point.'
+                  : 'Нажмите на карту. Вместе с кораблём стартует двойник, почти из той же точки.',
+            ) +
+            '</p>');
+        // Время полёта словами: часы и сутки для Земли и Луны, обороты для звёзд.
+        const formatDuration = (time, en) => {
+          if (!system.daysPerUnit) {
+            return (
+              formatDecimal((time / 2 / Math.PI).toFixed(1), en) + (en ? ' orbits' : ' оборота')
+            );
+          }
+
+          const days = time * system.daysPerUnit;
+          const showHours = days < 2;
+          const number = (showHours ? days * 24 : days).toFixed(0);
+          return number + (en ? (showHours ? ' h' : ' days') : showHours ? ' ч' : ' сут');
+        };
+
+        // Чем закончился полёт, словами.
+        const describeFate = (result, time, en) =>
+          en
+            ? result === FATE_FLYING
+              ? `is still flying after ${formatDuration(time, en)}`
+              : (result === FATE_ESCAPED ? 'escaped' : 'hit ' + system.targets[1][result - 1]) +
+                ` after ${formatDuration(time, en)}`
+            : result === FATE_FLYING
+              ? `ещё летает спустя ${formatDuration(time)}`
+              : (result === FATE_ESCAPED
+                  ? 'улетел прочь'
+                  : 'упал ' + system.targets[0][result - 1]) + ` через ${formatDuration(time)}`;
+        // Запуск из точно заданной точки.
+        const launchAt = (x, y) => launchShip(...worldToScreen(x, y), [x, y]);
+
+        // Запускает корабль и его двойника, сдвинутого на километр, и готовит рассказ о полёте.
+        function launchShip(screenX, screenY, exactPoint) {
+          const pixelRatio = mapCanvas.width / overlayCanvas.clientWidth;
+          const pixelX = Math.min(mapWidth - 1, Math.floor(screenX * pixelRatio));
+          const pixelY = Math.min(mapHeight - 1, Math.floor(mapHeight - screenY * pixelRatio));
+          const k = view.width / mapWidth;
+          const point = exactPoint || [
+            view.center[0] + (pixelX + 0.5 - mapWidth / 2) * k,
+            view.center[1] + (pixelY + 0.5 - mapHeight / 2) * k,
+          ];
+
+          const state = initialState(...point);
+
+          if (!state) {
+            showNote(
+              'Запретная зона: с такой энергией здесь быть нельзя.',
+              'Forbidden zone: a ship with this energy cannot be here.',
+            );
+
+            return;
+          }
+
+          const maxTime = view.mode ? 600 : MAX_TIME;
+          const shift = system.distanceKm ? 1 / system.distanceKm : 1e-6;
+          const twinState = initialState(point[0] + shift, point[1]);
+          const main = simulateFlight(state, maxTime, 400000, 0.02);
+          const twin = simulateFlight(twinState || state, maxTime, 400000, 0.02);
+          let i = 0;
+          let j = 0;
+          let separationTime = null;
+          const mainPath = main.path;
+          const twinPath = twin.path;
+
+          for (; i < mainPath.length; i += 3) {
+            while (j + 3 < twinPath.length && twinPath[j + 5] <= mainPath[i + 2]) {
+              j += 3;
+            }
+
+            if (j + 3 >= twinPath.length) {
+              break;
+            }
+
+            const fraction =
+              (mainPath[i + 2] - twinPath[j + 2]) / (twinPath[j + 5] - twinPath[j + 2] || 1);
+            if (
+              Math.hypot(
+                mainPath[i] - twinPath[j] - fraction * (twinPath[j + 3] - twinPath[j]),
+                mainPath[i + 1] - twinPath[j + 1] - fraction * (twinPath[j + 4] - twinPath[j + 1]),
+              ) > 0.1
+            ) {
+              separationTime = mainPath[i + 2];
+              break;
+            }
+          }
+
+          const pixelIndex = (pixelY * mapWidth + pixelX) * 4;
+          const promisedFate =
+            pixelStates &&
+            (pixelStates[pixelIndex + 1] || pixelStates[pixelIndex] > MAX_TIME * 0.98)
+              ? pixelStates[pixelIndex + 1] || FATE_FLYING
+              : null;
+          const actualFate = main.time > MAX_TIME ? FATE_FLYING : main.fate;
+          ship = {
+            main,
+            twin,
+            startPoint: point,
+            nextCrossing: 0,
+            time: 0,
+            rate: (view.mode ? 14 : 4) / (tourIndex < 0 ? 1 : 2),
+            mode: view.mode,
+            end: Math.max(main.time, twin.time),
+          };
+
+          hoverFlight = null;
+          const makeEvent = (time, getText) => [time, '<p>' + bilingual(getText) + '</p>'];
+          const events = [
+            makeEvent(0, (en) =>
+              en
+                ? `The ship and its twin took off ${system.distanceKm ? 'one kilometre apart' : 'from almost the same point'}.`
+                : `Корабль и двойник стартовали${system.distanceKm ? ' в километре друг от друга' : ' почти из одной точки'}.`,
+            ),
+            makeEvent(
+              main.time,
+              (en) =>
+                `<b>${en ? 'The ship' : 'Корабль'}</b> ${describeFate(main.fate, main.time, en)}.`,
+            ),
+            makeEvent(
+              twin.time,
+              (en) =>
+                `<b>${en ? 'The twin' : 'Двойник'}</b> ${describeFate(twin.fate, twin.time, en)}.`,
+            ),
+          ];
+
+          const separationText = (en) =>
+            system.distanceKm
+              ? (Math.round((system.distanceKm * 0.1) / 100) * 100).toLocaleString(
+                  en ? 'en' : 'ru',
+                ) + (en ? ' km' : ' км')
+              : en
+                ? 'a tenth of the distance between the stars'
+                : 'расстояние в десятую долю стороны системы';
+          events.push(
+            separationTime
+              ? makeEvent(separationTime, (en) =>
+                  en
+                    ? `After ${formatDuration(separationTime, en)} they were already ${separationText(en)} apart.`
+                    : `Через ${formatDuration(separationTime)} их разделяло уже ${separationText(en)}.`,
+                )
+              : makeEvent(ship.end, (en) =>
+                  en
+                    ? 'They stayed close together for the whole flight.'
+                    : 'За весь полёт они так и не разошлись.',
+                ),
+          );
+
+          if (promisedFate && promisedFate < FATE_FORBIDDEN && promisedFate !== actualFate) {
+            events.push(
+              makeEvent(
+                ship.end,
+                (en) =>
+                  '<span style="color:var(--red-text)">' +
+                  (en
+                    ? `The map promised otherwise: “${promisedFate === FATE_FLYING ? 'will stay' : promisedFate === FATE_ESCAPED ? 'will escape' : 'will hit ' + system.targets[1][promisedFate - 1]}”. Same point, different numerical precision. That is chaos.`
+                    : `Карта обещала другое: «${promisedFate === FATE_FLYING ? 'останется' : promisedFate === FATE_ESCAPED ? 'улетит' : 'упадёт ' + system.targets[0][promisedFate - 1]}». Одна и та же точка, но другая точность счёта. Это и есть хаос.`) +
+                  '</span>',
+              ),
+            );
+          }
+
+          ship.events = events.sort((first, second) => first[0] - second[0]);
+          ship.shownEvents = 0;
+          updateFlightLog();
+        }
+
+        // Показывает события полёта по мере того, как они случаются.
+        function updateFlightLog() {
+          if (!ship) {
+            return;
+          }
+
+          const visibleCount = ship.events.filter((event) => event[0] <= ship.time + 1e-9).length;
+
+          if (visibleCount !== ship.shownEvents) {
+            ship.shownEvents = visibleCount;
+            byId('log').innerHTML = ship.events
+              .slice(0, visibleCount)
+              .map((event) => event[1])
+              .join('');
+          }
+        }
+
+        // ---------- рисование ----------
+        const flightCanvas = byId('flight');
+        const overlayContext = overlayCanvas.getContext('2d');
+        const flightContext = flightCanvas.getContext('2d');
+
+        // Подгоняет холст под экран и очищает его.
+        function prepareCanvas(canvas, context) {
+          const pixelRatio = Math.min(2, devicePixelRatio || 1);
+          const width = Math.round(canvas.clientWidth * pixelRatio);
+          const height = Math.round(canvas.clientHeight * pixelRatio);
+
+          if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+          }
+
+          context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+          context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+        }
+
+        // Номер точки траектории в заданный момент, двоичный поиск.
+        function pathIndexAt(flight, time) {
+          const path = flight.path;
+          let low = 0;
+          let high = path.length / 3 - 1;
+
+          while (low < high) {
+            const middle = (low + high + 1) >> 1;
+
+            if (path[middle * 3 + 2] <= time) {
+              low = middle;
+            } else {
+              high = middle - 1;
+            }
+          }
+
+          return low;
+        }
+
+        // Траектория. Рисуется несколькими линиями, чтобы получилась обводка.
+        function drawTrail(context, path, lastIndex, project, strokes, firstIndex = 0) {
+          context.lineJoin = 'round';
+
+          for (const [color, width] of strokes) {
+            context.strokeStyle = color;
+            context.lineWidth = width;
+            context.beginPath();
+
+            for (let i = firstIndex; i <= lastIndex; i++) {
+              const point = project(path[i * 3], path[i * 3 + 1], path[i * 3 + 2]);
+
+              if (i === firstIndex) {
+                context.moveTo(...point);
+              } else {
+                context.lineTo(...point);
+              }
+            }
+
+            context.stroke();
+          }
+        }
+
+        // Кружок с обводкой.
+        const drawDot = (context, point, radius, fill, stroke) => {
+          context.beginPath();
+          context.arc(point[0], point[1], radius, 0, 7);
+          context.fillStyle = fill;
+          context.fill();
+
+          if (stroke) {
+            context.strokeStyle = stroke;
+            context.lineWidth = 2;
+            context.stroke();
+          }
+        };
+
+        // Всё, что лежит поверх карты: тела, точки Лагранжа, корабли.
+        function drawOverlay() {
+          prepareCanvas(overlayCanvas, overlayContext);
+          const context = overlayContext;
+          const scale = overlayCanvas.clientWidth / view.width;
+          const [screenWidth, screenHeight] = viewportSize();
+          context.font = '600 14px "Sofia Sans",sans-serif';
+          const drawLabel = (text, position) => {
+            context.lineWidth = 4;
+            context.lineJoin = 'round';
+            context.strokeStyle = '#0c0a1f';
+            context.strokeText(text, ...position);
+            context.fillStyle = '#fff';
+            context.fillText(text, ...position);
+          };
+
+          if (!view.mode) {
+            system.bodies.forEach((body, i) => {
+              const point = worldToScreen(body.x, body.y);
+              const radius = Math.max(i && !system.equalStars ? 3 : 3.5, body.radius * scale);
+              drawDot(context, point, radius, '#fff', '#0c0a1f');
+
+              if (system.bodyNames && view.width > 0.9) {
+                drawLabel(system.bodyNames[+isEnglish()][i], [
+                  point[0] + radius + 5,
+                  point[1] - radius - 3,
+                ]);
+              }
+            });
+
+            if (tourIndex < 0) {
+              lagrangePoints.forEach((lagrangePoint, i) => {
+                const point = worldToScreen(...lagrangePoint);
+                context.lineCap = 'round';
+                for (const [color, width] of [
+                  ['#0c0a1f', 5],
+                  ['#fff', 2],
+                ]) {
+                  context.strokeStyle = color;
+                  context.lineWidth = width;
+                  context.beginPath();
+                  context.moveTo(point[0] - 4, point[1]);
+                  context.lineTo(point[0] + 4, point[1]);
+                  context.moveTo(point[0], point[1] - 4);
+                  context.lineTo(point[0], point[1] + 4);
+                  context.stroke();
+                }
+
+                drawLabel('L' + (i + 1), [point[0] + 7, point[1] + 17]);
+              });
+            }
+          }
+
+          if (hoverFlight && !view.mode) {
+            drawTrail(context, hoverFlight.path, hoverFlight.path.length / 3 - 1, worldToScreen, [
+              ['#0c0a1faa', 4],
+              ['#fff', 1.6],
+            ]);
+          }
+
+          if (ship && ship.mode === view.mode) {
+            if (!view.mode) {
+              const j = pathIndexAt(ship.twin, ship.time);
+              const i = pathIndexAt(ship.main, ship.time);
+              drawTrail(
+                context,
+                ship.twin.path,
+                j,
+                worldToScreen,
+                [
+                  ['#0c0a1f', 4.5],
+                  ['#ff5a45', 2.2],
+                ],
+                Math.max(0, j - 1500),
+              );
+
+              drawTrail(
+                context,
+                ship.main.path,
+                i,
+                worldToScreen,
+                [
+                  ['#0c0a1f', 4.5],
+                  ['#fff', 2.2],
+                ],
+                Math.max(0, i - 1500),
+              );
+
+              drawDot(
+                context,
+                worldToScreen(ship.twin.path[j * 3], ship.twin.path[j * 3 + 1]),
+                5,
+                '#ff5a45',
+                '#0c0a1f',
+              );
+
+              drawDot(
+                context,
+                worldToScreen(ship.main.path[i * 3], ship.main.path[i * 3 + 1]),
+                6,
+                '#fff',
+                '#0c0a1f',
+              );
+            } else {
+              for (const [flight, color, stroke] of [
+                [ship.twin, '#ff5a45', '#0c0a1f'],
+                [ship.main, '#fff', '#0c0a1f'],
+              ]) {
+                for (
+                  let i = 0;
+                  i < flight.crossings.length && flight.crossings[i + 2] <= ship.time;
+                  i += 3
+                ) {
+                  const point = worldToScreen(flight.crossings[i], flight.crossings[i + 1]);
+
+                  if (
+                    point[0] > 0 &&
+                    point[1] > 0 &&
+                    point[0] < screenWidth &&
+                    point[1] < screenHeight
+                  ) {
+                    drawDot(context, point, 2.8, color, stroke);
+                  }
+                }
+              }
+            }
+
+            const point = worldToScreen(...ship.startPoint);
+            context.strokeStyle = '#0c0a1f';
+            context.lineWidth = 5;
+            context.beginPath();
+            context.arc(...point, 10, 0, 7);
+            context.stroke();
+            context.strokeStyle = '#fff';
+            context.lineWidth = 2;
+            context.stroke();
+          }
+        }
+
+        let flightZoom = 1.7;
+
+        // Маленькая карта полёта на боковой панели.
+        function drawFlight() {
+          prepareCanvas(flightCanvas, flightContext);
+          const context = flightContext;
+          const size = flightCanvas.clientWidth;
+          const flight = hoverFlight || (ship && ship.main);
+          const time = hoverFlight ? hoverFlight.time : ship ? ship.time : 0;
+          const lastIndex = flight
+            ? hoverFlight
+              ? flight.path.length / 3 - 1
+              : pathIndexAt(flight, time)
+            : 0;
+          const rotate = (x0, y0, angle) => {
+            if (!inertialFrame) {
+              return [x0, y0];
+            }
+
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            return [x0 * cos - y0 * sin, x0 * sin + y0 * cos];
+          };
+
+          let targetZoom = 1.45;
+
+          if (flight && !hoverFlight) {
+            targetZoom = Math.min(
+              4,
+              Math.max(
+                targetZoom,
+                Math.hypot(flight.path[lastIndex * 3], flight.path[lastIndex * 3 + 1]) * 1.12,
+              ),
+            );
+          }
+
+          flightZoom += (targetZoom - flightZoom) * (reducedMotion ? 1 : 0.06);
+          const project = (x0, y0, angle) => {
+            const rotated = rotate(x0, y0, angle);
+            return [
+              size / 2 + (rotated[0] * size) / 2 / flightZoom,
+              size / 2 - (rotated[1] * size) / 2 / flightZoom,
+            ];
+          };
+
+          context.strokeStyle = '#35315a';
+          context.lineWidth = 1;
+          context.beginPath();
+          context.arc(
+            size / 2,
+            size / 2,
+            (Math.hypot(system.bodies[1].x, system.bodies[1].y) * size) / 2 / flightZoom,
+            0,
+            7,
+          );
+
+          context.stroke();
+
+          if (flight) {
+            if (!hoverFlight) {
+              const j = pathIndexAt(ship.twin, time);
+              drawTrail(
+                context,
+                ship.twin.path,
+                j,
+                project,
+                [['#ff5a45', 1.6]],
+                Math.max(0, j - 900),
+              );
+              drawDot(
+                context,
+                project(
+                  ship.twin.path[j * 3],
+                  ship.twin.path[j * 3 + 1],
+                  Math.min(time, ship.twin.time),
+                ),
+                3.5,
+                '#ff5a45',
+              );
+            }
+
+            drawTrail(
+              context,
+              flight.path,
+              lastIndex,
+              project,
+              [['#fff', 1.5]],
+              Math.max(0, lastIndex - 900),
+            );
+
+            drawDot(
+              context,
+              project(
+                flight.path[lastIndex * 3],
+                flight.path[lastIndex * 3 + 1],
+                Math.min(time, flight.time),
+              ),
+              4,
+              '#fff',
+            );
+          }
+
+          const scale = size / 2 / flightZoom;
+          system.bodies.forEach((body, i) =>
+            drawDot(
+              context,
+              project(body.x, body.y, time),
+              Math.max(i && !system.equalStars ? 3.5 : 5, body.radius * scale),
+              BODY_COLORS[i],
+            ),
+          );
+
+          context.fillStyle = '#fff';
+          context.font = '600 16px "Sofia Sans",sans-serif';
+          context.textAlign = 'center';
+
+          if (ship && !hoverFlight) {
+            context.fillText(
+              formatDuration(Math.min(ship.time, ship.end), isEnglish()),
+              size / 2,
+              size - 16,
+            );
+          }
+        }
+
+        const pushPad = byId('push-pad');
+        const MAX_PUSH = 1.5;
+
+        // Круглый регулятор общего толчка.
+        function drawPushPad() {
+          const context = pushPad.getContext('2d');
+          prepareCanvas(pushPad, context);
+          const size = pushPad.clientWidth || 120;
+          const middle = size / 2;
+          const styles = getComputedStyle(document.body);
+          const inkColor = styles.color;
+          const tip = [
+            middle + (view.push[0] / MAX_PUSH) * (middle - 8),
+            middle - (view.push[1] / MAX_PUSH) * (middle - 8),
+          ];
+
+          context.strokeStyle = inkColor;
+          context.globalAlpha = 0.25;
+          context.beginPath();
+          context.moveTo(middle, 8);
+          context.lineTo(middle, size - 8);
+          context.moveTo(8, middle);
+          context.lineTo(size - 8, middle);
+          context.stroke();
+          context.globalAlpha = 1;
+          context.lineWidth = 3;
+          context.beginPath();
+          context.moveTo(middle, middle);
+          context.lineTo(...tip);
+          context.stroke();
+          drawDot(context, tip, 8, inkColor);
+        }
+
+        // ---------- события ----------
+        // Мышь и пальцы, которые сейчас касаются карты.
+        const activePointers = new Map();
+        let dragDistance = 0;
+        let lastWheelTime = 0;
+        const pointerPosition = (event) => {
+          const bounds = overlayCanvas.getBoundingClientRect();
+          return [event.clientX - bounds.left, event.clientY - bounds.top];
+        };
+
+        overlayCanvas.onpointerdown = (event) => {
+          overlayCanvas.setPointerCapture(event.pointerId);
+
+          if (!activePointers.size) {
+            dragDistance = 0;
+          }
+
+          activePointers.set(event.pointerId, pointerPosition(event));
+          cameraMove = null;
+
+          if (activePointers.size > 1) {
+            dragDistance = 99;
+          }
+        };
+
+        overlayCanvas.onpointermove = (event) => {
+          const position = pointerPosition(event);
+
+          if (!activePointers.has(event.pointerId)) {
+            if (event.pointerType === 'mouse') {
+              const state = initialState(...screenToWorld(...position));
+              hoverFlight = state && simulateFlight(state, view.mode ? 25 : 12, 5000, 0.05);
+            }
+
+            return;
+          }
+
+          const previous = activePointers.get(event.pointerId);
+
+          if (activePointers.size === 2) {
+            const other = [...activePointers].find((entry) => entry[0] !== event.pointerId)[1];
+            const oldSpread = Math.hypot(previous[0] - other[0], previous[1] - other[1]);
+            const newSpread = Math.hypot(position[0] - other[0], position[1] - other[1]);
+            activePointers.set(event.pointerId, position);
+            zoomAround(
+              (position[0] + other[0]) / 2,
+              (position[1] + other[1]) / 2,
+              oldSpread / Math.max(newSpread, 1),
+            );
+
+            return;
+          }
+
+          dragDistance += Math.hypot(position[0] - previous[0], position[1] - previous[1]);
+
+          if (dragDistance > 5) {
+            if (dragDistance < 90 && !overlayCanvas.drag) {
+              rememberView();
+              overlayCanvas.drag = 1;
+            }
+
+            hoverFlight = null;
+            const scale = view.width / overlayCanvas.clientWidth;
+            view.center = [
+              view.center[0] - (position[0] - previous[0]) * scale,
+              view.center[1] + (position[1] - previous[1]) * scale,
+            ];
+
+            requestRestart();
+          }
+
+          activePointers.set(event.pointerId, position);
+        };
+
+        overlayCanvas.onpointerup = (event) => {
+          activePointers.delete(event.pointerId);
+          overlayCanvas.drag = 0;
+
+          if (dragDistance <= 5) {
+            launchShip(...pointerPosition(event));
+          }
+        };
+
+        overlayCanvas.onpointercancel = (event) => {
+          activePointers.delete(event.pointerId);
+          overlayCanvas.drag = 0;
+        };
+
+        overlayCanvas.onpointerleave = () => (hoverFlight = null);
+        overlayCanvas.addEventListener(
+          'wheel',
+          (event) => {
+            event.preventDefault();
+            cameraMove = null;
+            const now = performance.now();
+
+            if (now - lastWheelTime > 700) {
+              rememberView();
+            }
+
+            lastWheelTime = now;
+            hoverFlight = null;
+            zoomAround(
+              ...pointerPosition(event),
+              Math.exp(Math.max(-60, Math.min(60, event.deltaY)) * 0.004),
+            );
+          },
+          {
+            passive: false,
+          },
+        );
+
+        overlayCanvas.onkeydown = (event) => {
+          const stride = view.width * 0.08;
+          const move = {
+            ArrowLeft: [-stride, 0],
+            ArrowRight: [stride, 0],
+            ArrowUp: [0, stride],
+            ArrowDown: [0, -stride],
+          }[event.key];
+          const [screenWidth, screenHeight] = viewportSize();
+
+          if (move) {
+            view.center = [view.center[0] + move[0], view.center[1] + move[1]];
+            requestRestart();
+          } else if (event.key === '+' || event.key === '=') {
+            zoomAround(screenWidth / 2, screenHeight / 2, 0.7);
+          } else if (event.key === '-') {
+            zoomAround(screenWidth / 2, screenHeight / 2, 1.4);
+          } else if (event.key === 'Enter') {
+            launchShip(screenWidth / 2, screenHeight / 2);
+          } else {
+            return;
+          }
+
+          event.preventDefault();
+        };
+
+        byId('dive').onclick = diveIntoChaos;
+        byId('back').onclick = () => {
+          const previous = viewHistory.pop();
+
+          if (previous) {
+            moveCamera([previous[0], previous[1]], previous[2]);
+          } else {
+            goHome();
+          }
+        };
+
+        byId('zoom-in').onclick = () => {
+          rememberView();
+          moveCamera(view.center, Math.max(MIN_WIDTH, view.width / 2));
+        };
+
+        byId('zoom-out').onclick = () => {
+          rememberView();
+          moveCamera(view.center, Math.min(12, view.width * 2));
+        };
+
+        // Место старта или сечение Пуанкаре.
+        const switchMode = (newMode) => {
+          if (view.mode === newMode) {
+            return;
+          }
+
+          view.mode = newMode;
+          ship = null;
+          hoverFlight = null;
+          viewHistory = [];
+          showIdleLog();
+          cameraMove = null;
+          view.jacobi = system.jacobi;
+          goHome();
+          view.center = cameraMove.to.slice(0, 2);
+          view.width = cameraMove.to[2];
+          cameraMove = null;
+          previousView = null;
+          mapShown = false;
+          updatePanel();
+          requestRestart();
+        };
+
+        byId('mode-start').onclick = () => switchMode(0);
+        byId('mode-section').onclick = () => switchMode(1);
+
+        // Вращается ли камера вместе с телами.
+        const setInertialFrame = (inertial) => {
+          inertialFrame = inertial;
+          byId('frame-rotating').setAttribute('aria-pressed', !inertial);
+          byId('frame-inertial').setAttribute('aria-pressed', inertial);
+        };
+
+        byId('frame-rotating').onclick = () => setInertialFrame(false);
+        byId('frame-inertial').onclick = () => setInertialFrame(true);
+
+        // Задаёт общий толчок.
+        const setPush = (vx, vy) => {
+          const speed = Math.hypot(vx, vy);
+          const limit = speed > MAX_PUSH ? MAX_PUSH / speed : 1;
+          view.push = speed < 0.04 ? [0, 0] : [vx * limit, vy * limit];
+          ship = null;
+          showIdleLog();
+          updatePanel();
+          requestRestart();
+        };
+
+        const pushFromPointer = (event) => {
+          const bounds = pushPad.getBoundingClientRect();
+          const middle = bounds.width / 2;
+          setPush(
+            ((event.clientX - bounds.left - middle) / (middle - 8)) * MAX_PUSH,
+            (-(event.clientY - bounds.top - middle) / (middle - 8)) * MAX_PUSH,
+          );
+        };
+
+        pushPad.onpointerdown = (event) => {
+          pushPad.setPointerCapture(event.pointerId);
+          pushFromPointer(event);
+        };
+
+        pushPad.onpointermove = (event) => {
+          if (event.buttons) {
+            pushFromPointer(event);
+          }
+        };
+
+        pushPad.onkeydown = (event) => {
+          const move = {
+            ArrowLeft: [-0.05, 0],
+            ArrowRight: [0.05, 0],
+            ArrowUp: [0, 0.05],
+            ArrowDown: [0, -0.05],
+          }[event.key];
+
+          if (move) {
+            event.preventDefault();
+            setPush(view.push[0] + move[0], view.push[1] + move[1]);
+          }
+        };
+
+        byId('push-reset').onclick = () => setPush(0, 0);
+        byId('jacobi-slider').oninput = (event) => {
+          view.jacobi = +event.target.value;
+          ship = null;
+          showIdleLog();
+          updatePanel();
+          requestRestart();
+        };
+
+        byId('systems').innerHTML = SYSTEMS.map(
+          (item) => `<button>${bilingual((en) => item.name[+en])}</button>`,
+        ).join('');
+        [...byId('systems').children].forEach(
+          (button, index) =>
+            (button.onclick = () => {
+              selectSystem(index);
+              viewHistory = [];
+              view.jacobi = system.jacobi;
+              goHome();
+              view.center = cameraMove.to.slice(0, 2);
+              view.width = cameraMove.to[2];
+              cameraMove = null;
+              mapShown = false;
+              updatePanel();
+              requestRestart();
+            }),
+        );
+
+        byId('places').innerHTML = TOUR_STOPS.map(
+          (item) => `<button>${bilingual((en) => item.name[+en])}</button>`,
+        ).join('');
+        [...byId('places').children].forEach(
+          (button, index) => (button.onclick = () => visitStop(index)),
+        );
+
+        byId('spin-slider').oninput = (event) => {
+          view.spin = +event.target.value;
+          ship = null;
+          showIdleLog();
+          updatePanel();
+          requestRestart();
+        };
+
+        byId('spin-zero').onclick = () => {
+          byId('spin-slider').value = 0;
+          byId('spin-slider').oninput({
+            target: byId('spin-slider'),
+          });
+        };
+
+        byId('spin-one').onclick = () => {
+          byId('spin-slider').value = 1;
+          byId('spin-slider').oninput({
+            target: byId('spin-slider'),
+          });
+        };
+
+        // ---------- экскурсия ----------
+        let tourIndex = -1;
+        let tourTimer = 0;
+
+        // Показывает остановку экскурсии. Если меняется только вид, камера плавно подлетает.
+        function visitStop(index) {
+          const stop = TOUR_STOPS[index];
+          const previous = TOUR_STOPS[tourIndex];
+          const tourJustStarted = tourIndex < 0;
+          tourIndex = index;
+          document.body.classList.add('tour');
+          resizeMap();
+          clearTimeout(tourTimer);
+          const sameScene =
+            previous &&
+            previous.system === stop.system &&
+            previous.mode === stop.mode &&
+            (previous.spin || 0) === (stop.spin || 0) &&
+            view.system === stop.system &&
+            view.mode === stop.mode &&
+            !view.push[0] &&
+            !view.push[1] &&
+            view.spin === (stop.spin || 0);
+          if (sameScene) {
+            ship = null;
+            hoverFlight = null;
+            moveCamera(stop.center, fitWidth(stop.width), 2600);
+          } else {
+            showScene(stop);
+          }
+
+          byId('tour-title').innerHTML = bilingual((en) => stop.name[+en]);
+          byId('tour-text').innerHTML = bilingual((en) => stop.text[+en]);
+          byId('tour-equation').hidden = !stop.showEquation;
+          byId('tour-counter').innerHTML = bilingual(
+            (en) => `${index + 1} ${en ? 'of' : 'из'} ${TOUR_STOPS.length}`,
+          );
+
+          byId('tour-previous').disabled = !index;
+          byId('tour-next').innerHTML =
+            index < TOUR_STOPS.length - 1
+              ? bilingual((en) => (en ? 'Next' : 'Дальше'))
+              : bilingual((en) => (en ? 'Explore' : 'Бродить самому'));
+          if (tourJustStarted) {
+            byId('tour-next').focus({
+              preventScroll: true,
+            });
+          }
+
+          if (stop.ship) {
+            tourTimer = setTimeout(() => {
+              if (tourIndex === index) {
+                launchAt(...stop.ship);
+              }
+            }, 2200);
+          }
+        }
+
+        // Выход из экскурсии.
+        function leaveTour() {
+          tourIndex = -1;
+          clearTimeout(tourTimer);
+          document.body.classList.remove('tour');
+          resizeMap();
+          updatePanel();
+          byId('tour-start').focus({
+            preventScroll: true,
+          });
+        }
+
+        byId('tour-start').onclick = () => {
+          if (musicPreferred) {
+            setMusic(true);
+          }
+
+          visitStop(0);
+        };
+
+        byId('tour-next').onclick = () =>
+          tourIndex < TOUR_STOPS.length - 1 ? visitStop(tourIndex + 1) : leaveTour();
+        byId('tour-previous').onclick = () => tourIndex > 0 && visitStop(tourIndex - 1);
+        byId('tour-exit').onclick = leaveTour;
+        addEventListener(
+          'keydown',
+          (event) => {
+            if (tourIndex < 0 || helpDialog.open || snapshotDialog.open) {
+              return;
+            }
+
+            if (event.key === 'ArrowRight') {
+              if (tourIndex < TOUR_STOPS.length - 1) {
+                visitStop(tourIndex + 1);
+              }
+            } else if (event.key === 'ArrowLeft') {
+              if (tourIndex) {
+                visitStop(tourIndex - 1);
+              }
+            } else if (event.key === 'Escape') {
+              leaveTour();
+            } else {
+              return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+          },
+          true,
+        );
+
+        // Инструкция.
+        const helpDialog = byId('help');
+        byId('help-open').onclick = () => {
+          helpDialog.showModal();
+          helpDialog.scrollTop = 0;
+        };
+
+        byId('help-close').onclick = () => helpDialog.close();
+        helpDialog.onclick = (event) => {
+          if (event.target === helpDialog) {
+            helpDialog.close();
+          }
+        };
+
+        document.querySelectorAll('[data-experiment]').forEach(
+          (button) =>
+            (button.onclick = () => {
+              const [scene, x, y] = EXPERIMENTS[button.dataset.experiment];
+              helpDialog.close();
+              showScene(scene);
+
+              if (x !== undefined) {
+                launchAt(x, y);
+              }
+            }),
+        );
+
+        byId('lang').onclick = () => {
+          const language = isEnglish() ? 'ru' : 'en';
+          document.documentElement.lang = language;
+
+          try {
+            localStorage.setItem('ships-lang', language);
+          } catch (error) {}
+          updatePanel();
+        };
+
+        // ---------- снимок ----------
+        // Подписи, точки и траектории лежат на отдельном холсте, поэтому на снимок попадает только сама карта.
+        const snapshotDialog = byId('snapshot-dialog');
+        let snapshotBlob = null;
+        let snapshotUrl = '';
+        let snapshotName = '';
+        let snapshotSize = [0, 0, false]; // ширина, высота, 4K ли это
+        let downloads = null;
+
+        try {
+          if (window.claude && claude.use) {
+            claude.use('downloads').then(
+              (api) => {
+                downloads = api;
+
+                if (snapshotDialog.open) {
+                  updateSnapshotDialog();
+                }
+              },
+              () => {},
+            );
+          }
+        } catch (error) {}
+
+        // На обычном сайте файл скачивается ссылкой, внутри Claude нужен его собственный способ.
+        const canDownloadDirectly = () => !(window.claude && claude.use);
+        // Размер готового снимка показывается в окне, вид кнопок зависит от того, считается ли сейчас 4K.
+        function updateSnapshotDialog() {
+          const canDownload = downloads || canDownloadDirectly();
+          byId('snapshot-download').hidden = !canDownload || Boolean(exportJob);
+          byId('export-start').hidden = Boolean(exportJob) || snapshotSize[2];
+          byId('snapshot-image').hidden = Boolean(exportJob);
+          exportCanvas.hidden = !exportJob;
+
+          if (exportJob) {
+            showExportProgress();
+            return;
+          }
+
+          byId('snapshot-info').innerHTML = bilingual(
+            (en) =>
+              `${snapshotSize[0]} × ${snapshotSize[1]}. ` +
+              (canDownload
+                ? en
+                  ? 'You can also copy the image with a right click or a long press.'
+                  : 'Картинку можно и скопировать: правой кнопкой или долгим нажатием.'
+                : en
+                  ? 'Save it with a right click or a long press on the image.'
+                  : 'Сохраните её правой кнопкой мыши или долгим нажатием на картинку.'),
+          );
+        }
+
+        // Сохраняет карту в PNG и показывает её.
+        function takeSnapshot() {
+          snapshotRequested = false;
+          byId('note').textContent = '';
+          mapCanvas.toBlob((blob) => {
+            showSnapshot(blob, mapCanvas.width, mapCanvas.height, false);
+          }, 'image/png');
+        }
+
+        // Показывает готовую картинку и запоминает её для скачивания.
+        function showSnapshot(blob, width, height, isLarge) {
+          if (!blob) {
+            snapshotDialog.close();
+            return showNote('Не удалось сделать снимок.', 'The snapshot failed.');
+          }
+
+          snapshotBlob = blob;
+          snapshotSize = [width, height, isLarge];
+
+          if (snapshotUrl) {
+            URL.revokeObjectURL(snapshotUrl);
+          }
+
+          snapshotUrl = URL.createObjectURL(blob);
+          const now = new Date();
+          const twoDigits = (number) => String(number).padStart(2, '0');
+          const date = [now.getFullYear(), twoDigits(now.getMonth() + 1), twoDigits(now.getDate())];
+          const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(twoDigits);
+          const suffix = isLarge ? '-4k' : '';
+          snapshotName = `million-ships-${date.join('-')}-${time.join('')}${suffix}.png`;
+          byId('snapshot-image').src = snapshotUrl;
+          byId('snapshot-image').alt = translate(
+            'Снимок карты без подписей',
+            'Map snapshot without labels',
+          );
+
+          updateSnapshotDialog();
+
+          if (!snapshotDialog.open) {
+            snapshotDialog.showModal();
+          }
+        }
+
+        byId('snapshot-button').onclick = byId('tour-snapshot').onclick = () => {
+          if (!gpuReady) {
+            return showNote(
+              'Карта не посчитана, снимать нечего.',
+              'There is no computed map to capture.',
+            );
+          }
+
+          if (mapDone && !needsRestart && !cameraMove) {
+            return takeSnapshot();
+          }
+
+          showNote(
+            'Дорисовываю картину, снимок откроется сам.',
+            'Finishing the picture, the snapshot will open by itself.',
+          );
+
+          clearTimeout(showNote.timer);
+          snapshotRequested = true;
+        };
+
+        byId('snapshot-download').onclick = async () => {
+          if (downloads) {
+            try {
+              await downloads.save({
+                filename: snapshotName,
+                data: snapshotBlob,
+              });
+            } catch (error) {
+              byId('snapshot-info').innerHTML = bilingual((en) =>
+                en
+                  ? 'The file was not saved. You can save the image with a right click or a long press.'
+                  : 'Файл не сохранён. Картинку можно сохранить правой кнопкой мыши или долгим нажатием.',
+              );
+            }
+
+            return;
+          }
+
+          const link = document.createElement('a');
+          link.href = snapshotUrl;
+          link.download = snapshotName;
+          document.body.append(link);
+          link.click();
+          link.remove();
+        };
+
+        byId('snapshot-close').onclick = () => snapshotDialog.close();
+        snapshotDialog.onclick = (event) => {
+          // Случайный щелчок мимо окна не должен обрывать долгий расчёт.
+          if (event.target === snapshotDialog && !exportJob) {
+            snapshotDialog.close();
+          }
+        };
+
+        // ---------- снимок в 4K ----------
+        // Целиком такая картина не поместилась бы в видеопамять многих устройств, поэтому она считается
+        // плитками. Для видеокарты плитка — это обычная карта, только с маленьким кусочком вида.
+        // Стороны плитки кратны 14: это период штриховки запретных зон, иначе на стыках был бы шов.
+        const EXPORT_LONG_SIDE = 3840;
+        const EXPORT_SHORT_SIDE = 2160;
+        const TILE_LONG_SIDE = 966;
+        const TILE_SHORT_SIDE = 546;
+        const exportCanvas = byId('export-canvas');
+        let exportJob = null;
+
+        function startExport() {
+          const [screenWidth, screenHeight] = viewportSize();
+          const portrait = window.innerHeight > window.innerWidth;
+          const width = portrait ? EXPORT_SHORT_SIDE : EXPORT_LONG_SIDE;
+          const height = portrait ? EXPORT_LONG_SIDE : EXPORT_SHORT_SIDE;
+          const tileWidth = portrait ? TILE_SHORT_SIDE : TILE_LONG_SIDE;
+          const tileHeight = portrait ? TILE_LONG_SIDE : TILE_SHORT_SIDE;
+
+          // В кадр попадает всё, что видно на экране, а лишнее место заполняется картой вокруг.
+          const visibleHeight = (view.width * screenHeight) / screenWidth;
+          const scale = Math.max(view.width / width, visibleHeight / height);
+          const tiles = [];
+
+          for (let row = 0; row * tileHeight < height; row++) {
+            for (let column = 0; column * tileWidth < width; column++) {
+              // Расстояния от центра картины до центра плитки, в пикселях. Ряды считаются снизу вверх.
+              const dx = (column + 0.5) * tileWidth - width / 2;
+              const dy = (row + 0.5) * tileHeight - height / 2;
+              tiles.push({
+                left: column * tileWidth,
+                top: height - (row + 1) * tileHeight,
+                center: [view.center[0] + dx * scale, view.center[1] + dy * scale],
+                distance: Math.hypot(dx, dy),
+              });
+            }
+          }
+
+          // Начинаем с середины: там обычно самое интересное.
+          tiles.sort((first, second) => first.distance - second.distance);
+          exportCanvas.width = width;
+          exportCanvas.height = height;
+          exportJob = {
+            tiles,
+            tileIndex: 0,
+            tileViewWidth: tileWidth * scale,
+            savedCenter: view.center,
+            savedWidth: view.width,
+          };
+
+          mapCanvas.style.visibility = 'hidden';
+          mapWidth = tileWidth;
+          mapHeight = tileHeight;
+          allocateBuffers();
+          startTile();
+          updateSnapshotDialog();
+        }
+
+        function startTile() {
+          view.center = exportJob.tiles[exportJob.tileIndex].center;
+          view.width = exportJob.tileViewWidth;
+          previousView = null;
+          mapShown = false;
+          requestRestart();
+        }
+
+        // Один кадр расчёта 4K. Готовая плитка сразу переносится на большую картину.
+        function advanceExport(frameTime) {
+          computeMap(frameTime);
+
+          if (!mapDone) {
+            showExportProgress();
+            return;
+          }
+
+          const tile = exportJob.tiles[exportJob.tileIndex];
+          exportCanvas.getContext('2d').drawImage(mapCanvas, tile.left, tile.top);
+          exportJob.tileIndex++;
+
+          if (exportJob.tileIndex < exportJob.tiles.length) {
+            startTile();
+            return;
+          }
+
+          const { width, height } = exportCanvas;
+          byId('snapshot-info').innerHTML = bilingual((en) =>
+            en ? 'Packing the PNG…' : 'Собираю PNG…',
+          );
+          finishExport();
+          exportCanvas.toBlob((blob) => {
+            // Пока файл собирался, окно могли закрыть.
+            if (snapshotDialog.open) {
+              showSnapshot(blob, width, height, true);
+            }
+
+            exportCanvas.width = 1;
+            exportCanvas.height = 1;
+          }, 'image/png');
+        }
+
+        // Возвращает карту в прежний вид: и после расчёта, и после отмены.
+        function finishExport() {
+          view.center = exportJob.savedCenter;
+          view.width = exportJob.savedWidth;
+          exportJob = null;
+          mapCanvas.style.visibility = '';
+          mapWidth = 0;
+          resizeMap();
+        }
+
+        function showExportProgress() {
+          const { tileIndex, tiles } = exportJob;
+          const tileShare = (passIndex + stepsDone / MAX_STEPS) / PIXEL_JITTER.length;
+          const percent = Math.floor(((tileIndex + Math.min(1, tileShare)) / tiles.length) * 100);
+          const { width, height } = exportCanvas;
+
+          if (exportJob.shownPercent === percent) {
+            return;
+          }
+
+          exportJob.shownPercent = percent;
+          byId('snapshot-info').innerHTML = bilingual((en) =>
+            en
+              ? `Computing ${width} × ${height}: ${percent}%. Keep this tab open, closing the window cancels the job.`
+              : `Считаю ${width} × ${height}: ${percent}%. Не сворачивайте вкладку, закрытие окна отменит расчёт.`,
+          );
+        }
+
+        byId('export-start').onclick = startExport;
+        snapshotDialog.addEventListener('close', () => {
+          if (exportJob) {
+            finishExport();
+            exportCanvas.width = 1;
+            exportCanvas.height = 1;
+          }
+        });
+
+        // ---------- музыка ----------
+        // Всё синтезируется здесь: медленные аккорды, редкие колокольчики и ноты, которые играет сам корабль.
+        // Ноты записаны номерами MIDI.
+        const CHORDS = [
+          [38, 45, 52, 54, 61],
+          [35, 42, 50, 57, 64],
+          [31, 38, 47, 54, 57],
+          [40, 47, 55, 62, 66],
+          [33, 40, 49, 54, 59],
+          [31, 43, 50, 57, 64],
+        ];
+
+        const PENTATONIC = [0, 2, 4, 7, 9];
+        const SYSTEM_KEYS = [0, 3, -2, 5];
+        const CHORD_SECONDS = 13;
+
+        // Частота ноты по номеру MIDI.
+        const noteFrequency = (note) => 440 * 2 ** ((note - 69) / 12);
+
+        // Синтезатор: эхо, колокольчики и аккорды.
+        function createSynth(context) {
+          const output = context.createGain();
+          const dryMix = context.createGain();
+          const wetMix = context.createGain();
+          const reverb = context.createConvolver();
+          const compressor = context.createDynamicsCompressor();
+          const length = (context.sampleRate * 6) | 0;
+          const impulse = context.createBuffer(2, length, context.sampleRate);
+
+          for (let channel = 0; channel < 2; channel++) {
+            const samples = impulse.getChannelData(channel);
+            let smoothed = 0;
+
+            for (let i = 0; i < length; i++) {
+              const fraction = i / length;
+              smoothed += (Math.random() * 2 - 1 - smoothed) * (0.55 - 0.45 * fraction);
+              samples[i] = smoothed * (1 - fraction) ** 3.2 * Math.min(1, i / 900);
+            }
+          }
+
+          reverb.buffer = impulse;
+          output.gain.value = 0;
+          dryMix.gain.value = 0.55;
+          wetMix.gain.value = 0.8;
+          dryMix.connect(compressor);
+          wetMix.connect(reverb);
+          reverb.connect(compressor);
+          compressor.connect(output);
+          output.connect(context.destination);
+          const route = (node, pan) => {
+            const panner = context.createStereoPanner();
+            panner.pan.value = pan;
+            node.connect(panner);
+            panner.connect(dryMix);
+            panner.connect(wetMix);
+          };
+
+          const bell = (note, time, volume, pan = 0) => {
+            for (const [ratio, level, duration] of [
+              [1, 1, 4.2],
+              [2, 0.32, 2.4],
+              [3.01, 0.1, 1.1],
+            ]) {
+              const oscillator = context.createOscillator();
+              const envelope = context.createGain();
+              oscillator.frequency.value = noteFrequency(note) * ratio;
+              envelope.gain.setValueAtTime(0, time);
+              envelope.gain.linearRampToValueAtTime(volume * level, time + 0.02);
+              envelope.gain.exponentialRampToValueAtTime(1e-4, time + duration);
+              oscillator.connect(envelope);
+              route(envelope, pan);
+              oscillator.start(time);
+              oscillator.stop(time + duration + 0.05);
+            }
+          };
+
+          const chord = (index, time, key) => {
+            CHORDS[index % CHORDS.length].forEach((note, voice) => {
+              const lowPass = context.createBiquadFilter();
+              const envelope = context.createGain();
+              const volume = [0.2, 0.13, 0.09, 0.075, 0.055][voice];
+              const attack = 3.5 + voice * 0.7;
+              const end = time + CHORD_SECONDS + 5;
+              lowPass.type = 'lowpass';
+              lowPass.Q.value = 0.4;
+              lowPass.frequency.setValueAtTime(260 + voice * 60, time);
+              lowPass.frequency.linearRampToValueAtTime(
+                900 + voice * 260,
+                time + CHORD_SECONDS * 0.55,
+              );
+              lowPass.frequency.linearRampToValueAtTime(240, end);
+              envelope.gain.setValueAtTime(0, time);
+              envelope.gain.linearRampToValueAtTime(volume, time + attack);
+              envelope.gain.setValueAtTime(volume, time + CHORD_SECONDS - 2);
+              envelope.gain.linearRampToValueAtTime(0, end);
+
+              for (const detune of voice ? [-6, 5] : [0]) {
+                const oscillator = context.createOscillator();
+                oscillator.type = voice ? 'sawtooth' : 'triangle';
+                oscillator.frequency.value = noteFrequency(note + key);
+                oscillator.detune.value = detune;
+                oscillator.connect(lowPass);
+                oscillator.start(time);
+                oscillator.stop(end + 0.05);
+              }
+
+              lowPass.connect(envelope);
+              route(envelope, voice ? (voice % 2 ? -0.45 : 0.45) : 0);
+            });
+
+            for (
+              let bellCount = 0, bellTime = time + 2 + Math.random() * 3;
+              bellTime < time + CHORD_SECONDS && bellCount < 4;
+              bellCount++, bellTime += 2 + Math.random() * 3.5
+            ) {
+              bell(
+                74 + PENTATONIC[(Math.random() * 5) | 0] + key,
+                bellTime,
+                0.028,
+                Math.random() * 1.4 - 0.7,
+              );
+            }
+          };
+
+          return {
+            output,
+            bell,
+            chord,
+          };
+        }
+
+        // Состояние музыки.
+        let audio = null;
+        let musicOn = false;
+        let chordIndex = 0;
+        let nextChordTime = 0;
+        let lastNoteTime = 0;
+        let musicPreferred = true;
+
+        try {
+          musicPreferred = localStorage.getItem('ships-music') !== 'off';
+        } catch (error) {}
+
+        // Планирует аккорды на несколько секунд вперёд.
+        function scheduleChords() {
+          if (!musicOn) {
+            return;
+          }
+
+          const now = audio.context.currentTime;
+
+          if (nextChordTime < now) {
+            nextChordTime = now + 0.1;
+          }
+
+          while (nextChordTime < now + 4) {
+            audio.synth.chord(chordIndex++, nextChordTime, SYSTEM_KEYS[view.system]);
+            nextChordTime += CHORD_SECONDS;
+          }
+        }
+
+        // Плавно включает или выключает музыку.
+        function setMusic(enable, savePreference) {
+          if (enable === musicOn) {
+            return;
+          }
+
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+          if (!AudioContextClass) {
+            return showNote(
+              'Браузер не умеет синтезировать звук.',
+              'This browser cannot synthesise sound.',
+            );
+          }
+
+          if (!audio) {
+            const context = new AudioContextClass();
+            audio = {
+              context,
+              synth: createSynth(context),
+            };
+
+            setInterval(scheduleChords, 1000);
+          }
+
+          musicOn = enable;
+          const gain = audio.synth.output.gain;
+          const now = audio.context.currentTime;
+          audio.context.resume().catch(() => {});
+          gain.cancelScheduledValues(now);
+          gain.setValueAtTime(gain.value, now);
+          gain.linearRampToValueAtTime(enable ? 0.6 : 0, now + (enable ? 2.5 : 0.8));
+
+          if (enable) {
+            scheduleChords();
+          } else {
+            setTimeout(() => musicOn || audio.context.suspend(), 1000);
+          }
+
+          for (const id of ['music-toggle', 'tour-music']) {
+            byId(id).setAttribute('aria-pressed', enable);
+          }
+
+          if (savePreference) {
+            musicPreferred = enable;
+
+            try {
+              localStorage.setItem('ships-music', enable ? 'on' : 'off');
+            } catch (error) {}
+          }
+        }
+
+        byId('music-toggle').onclick = byId('tour-music').onclick = () => setMusic(!musicOn, true);
+        document.addEventListener('visibilitychange', () => {
+          if (audio && musicOn) {
+            if (document.hidden) {
+              audio.context.suspend();
+            } else {
+              audio.context.resume();
+            }
+          }
+        });
+
+        // Корабль пересёк ось снизу вверх: нота. Чем ближе к центру, тем выше, а сторона слышна в стерео.
+        function playShipNotes() {
+          const crossings = ship.main.crossings;
+
+          while (
+            ship.nextCrossing < crossings.length &&
+            crossings[ship.nextCrossing + 2] <= ship.time
+          ) {
+            const x = crossings[ship.nextCrossing];
+            const now = performance.now();
+            ship.nextCrossing += 3;
+
+            if (!musicOn || now - lastNoteTime < 170) {
+              continue;
+            }
+
+            lastNoteTime = now;
+            const scaleStep = Math.max(0, Math.min(12, Math.round((1.7 - Math.abs(x)) * 7)));
+            audio.synth.bell(
+              62 +
+                PENTATONIC[scaleStep % 5] +
+                12 * Math.floor(scaleStep / 5) +
+                SYSTEM_KEYS[view.system],
+              audio.context.currentTime + 0.01,
+              0.085,
+              Math.max(-0.8, Math.min(0.8, x)),
+            );
+          }
+
+          if (!ship.crashSounded && ship.main.fate < FATE_ESCAPED && ship.time >= ship.main.time) {
+            ship.crashSounded = 1;
+
+            if (musicOn) {
+              audio.synth.bell(
+                38 + SYSTEM_KEYS[view.system],
+                audio.context.currentTime + 0.01,
+                0.2,
+              );
+            }
+          }
+        }
+
+        // ---------- цикл ----------
+        // Подгоняет карту под размер окна, но не больше 1,7 миллиона пикселей.
+        function resizeMap() {
+          const screenWidth = overlayCanvas.clientWidth;
+          const screenHeight = overlayCanvas.clientHeight;
+
+          if (!screenWidth || !screenHeight || exportJob) {
+            return;
+          }
+
+          const pixelRatio = Math.min(
+            devicePixelRatio || 1,
+            Math.sqrt(1.7e6 / (screenWidth * screenHeight)),
+          );
+
+          const width = Math.max(2, Math.round(screenWidth * pixelRatio));
+          const height = Math.max(2, Math.round(screenHeight * pixelRatio));
+
+          if (width === mapWidth && height === mapHeight) {
+            return;
+          }
+
+          mapWidth = width;
+          mapHeight = height;
+
+          if (gpuReady) {
+            allocateBuffers();
+          }
+
+          mapShown = false;
+          requestRestart();
+        }
+
+        if (gpuReady) {
+          colorProgram = createProgram(COLOR_SHADER);
+          averageProgram = createProgram(AVERAGE_SHADER);
+          gl.bindVertexArray(gl.createVertexArray());
+        } else {
+          byId('note').innerHTML = bilingual((en) =>
+            en
+              ? 'This browser has no WebGL2 with float32 textures, so the map cannot be computed. Launching ships still works.'
+              : 'Браузер не даёт WebGL2 с текстурами float32, поэтому карта не посчитается. Запуск кораблей работает.',
+          );
+        }
+
+        mapCanvas.addEventListener('webglcontextlost', () => {
+          if (exportJob) {
+            snapshotDialog.close();
+          }
+
+          byId('note').innerHTML = bilingual((en) =>
+            en
+              ? 'The graphics card dropped the context. Reload the page.'
+              : 'Видеокарта сбросила контекст. Обновите страницу.',
+          );
+        });
+
+        const mapResizeObserver = new ResizeObserver(() => {
+          resizeMap();
+          drawPushPad();
+        });
+
+        mapResizeObserver.observe(overlayCanvas);
+        new MutationObserver(drawPushPad).observe(document.documentElement, {
+          attributes: true,
+        });
+
+        resizeMap();
+        showScene(TOUR_STOPS[6]);
+        let lastFrameTime = performance.now();
+
+        // Один кадр: камера, карта, корабль, рисование.
+        function renderFrame(now) {
+          const frameTime = now - lastFrameTime;
+          lastFrameTime = now;
+
+          // Пока считается 4K, видеокарта занята только им.
+          if (exportJob) {
+            advanceExport(frameTime);
+            requestAnimationFrame(renderFrame);
+            return;
+          }
+
+          if (cameraMove) {
+            const linear = reducedMotion
+              ? 1
+              : Math.min(1, (now - cameraMove.startedAt) / cameraMove.duration);
+            const eased = linear * linear * (3 - 2 * linear);
+            const from = cameraMove.from;
+            const to = cameraMove.to;
+            const width = from[2] * (to[2] / from[2]) ** eased;
+            const share =
+              Math.abs(from[2] - to[2]) < 1e-12 ? eased : (from[2] - width) / (from[2] - to[2]);
+            view.center = [
+              from[0] + (to[0] - from[0]) * share,
+              from[1] + (to[1] - from[1]) * share,
+            ];
+            view.width = width;
+
+            if (linear === 1) {
+              cameraMove = null;
+            }
+
+            requestRestart();
+          }
+
+          computeMap(frameTime);
+
+          if (ship) {
+            ship.time = reducedMotion
+              ? ship.end
+              : Math.min(ship.end, ship.time + (Math.min(frameTime, 60) / 1000) * ship.rate);
+          }
+
+          if (ship && !reducedMotion) {
+            playShipNotes();
+          }
+
+          updateFlightLog();
+          drawOverlay();
+          drawFlight();
+          requestAnimationFrame(renderFrame);
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+    </script>
+  </body>
+</html>

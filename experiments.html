@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=108335923', 'ym');
+
+        ym(108335923, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/108335923" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <title>Численные эксперименты — rocketlauncher.space</title>
+    <meta name="description" content="Семь численных экспериментов в круговой ограниченной задаче трёх тел Земля–Луна: дрейф интеграла Якоби, сходимость интеграторов, точки Лагранжа, гало-орбита, траектория свободного возврата, хаос у L1, малая тяга. Seven numerical experiments in the Earth–Moon circular restricted three-body problem: Jacobi integral drift, integrator convergence, Lagrange points, halo orbit, free return, chaos near L1, low thrust.">
+    <link rel="canonical" href="https://rocketlauncher.space/experiments.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Численные эксперименты — rocketlauncher.space">
+    <meta property="og:description" content="Проверка физической модели CR3BP и точности интеграторов: семь воспроизводимых экспериментов.">
+    <meta property="og:url" content="https://rocketlauncher.space/experiments.html">
+    <meta property="og:locale" content="ru_RU">
+    <meta name="theme-color" content="#f4f3fa">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600&display=swap">
+
+    <script>
+        // Язык выбирается до отрисовки страницы: ?lang=, затем прошлый выбор
+        // (общий с главной, симулятором CR3BP и «Миллионом кораблей»), затем язык браузера, затем часовой пояс.
+        (function () {
+            const attempt = f => { try { return f(); } catch (e) { return null; } };
+            const ok = l => l === 'ru' || l === 'en';
+            let lang = attempt(() => new URL(location.href).searchParams.get('lang'));
+            if (!ok(lang)) lang = attempt(() => localStorage.getItem('cr3bp_lang'));
+            if (!ok(lang)) lang = attempt(() => localStorage.getItem('ships-lang'));
+            if (!ok(lang)) {
+                for (const tag of navigator.languages || [navigator.language || '']) {
+                    const code = String(tag).slice(0, 2).toLowerCase();
+                    if (ok(code)) { lang = code; break; }
+                }
+            }
+            if (!ok(lang)) {
+                const zone = attempt(() => Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+                lang = /^(Europe\/(Moscow|Kaliningrad|Samara|Saratov|Volgograd|Astrakhan|Ulyanovsk|Kirov)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Novokuznetsk|Barnaul|Tomsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Ust-Nera|Vladivostok|Srednekolymsk|Magadan|Sakhalin|Kamchatka|Anadyr))$/.test(zone) ? 'ru' : 'en';
+            }
+            document.documentElement.lang = lang;
+        })();
+    </script>
+
+    <style>
+        /* Единый дизайн rocketlauncher.space: бумага, чернила и по одному цвету на проект.
+           Эксперименты относятся к CR3BP, поэтому их акцент синий. */
+        :root {
+            color-scheme: light;
+            --ink: #0c0a1f;
+            --ink-button: #35315a;
+            --ink-soft: #c3bfdc;
+            --paper: #f4f3fa;
+            --button: #e3e0f2;
+            --button-hover: #d3ceea;
+            --soft: #514d6b;
+            --line: #d3ceea;
+            --blue: #1238c9;
+            --blue-hover: #2f55e6;
+            --heading: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+            --text: 'Sofia Sans', system-ui, sans-serif;
+        }
+        html[lang='ru'] [lang='en'],
+        html[lang='en'] [lang='ru'] { display: none !important; }
+        * { box-sizing: border-box; min-width: 0; }
+        [hidden] { display: none !important; }
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font: 17px/1.35 var(--text);
+        }
+        h1 { font: 800 112px/0.84 var(--heading); letter-spacing: -0.01em; margin: 0; }
+        h2 { font: 800 52px/0.9 var(--heading); letter-spacing: -0.01em; margin: 0; }
+        p { margin: 0; }
+        a { color: var(--ink); }
+        a:hover { color: var(--blue); }
+        :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+        .hint { color: var(--soft); }
+
+        button, .button {
+            font: 600 16px/20px var(--text);
+            color: var(--ink);
+            background: var(--button);
+            border: 0;
+            border-radius: 24px;
+            min-height: 48px;
+            padding: 14px 20px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        button:hover, .button:hover { background: var(--button-hover); color: var(--ink); }
+        .round { width: 48px; padding: 0; justify-content: center; flex: none; }
+        .icon {
+            width: 20px; height: 20px; display: block; fill: none; stroke: currentColor;
+            stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none;
+        }
+
+        /* ---------- Шапка ---------- */
+        .page { max-width: 1200px; margin: 0 auto; padding: 14px 24px 48px; }
+        .site-header {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .site-name { font: 800 26px/44px var(--heading); text-decoration: none; }
+        .header-actions { display: flex; gap: 8px; }
+
+        .hero { padding: 56px 0 40px; display: grid; gap: 24px; }
+        .hero .tag {
+            font-weight: 600; font-size: 15px; color: var(--soft);
+            text-transform: uppercase; letter-spacing: 0.06em;
+        }
+        .hero .lead { max-width: 720px; font-size: 21px; line-height: 1.35; }
+
+        /* ---------- Вкладки ---------- */
+        .tabs {
+            display: flex; gap: 8px; overflow-x: auto; padding: 4px; margin: -4px -4px 16px;
+            scrollbar-width: none;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab { flex: none; white-space: nowrap; }
+        .tab .num { color: var(--soft); font-variant-numeric: tabular-nums; }
+        .tab[aria-selected='true'] { background: var(--ink); color: #fff; }
+        .tab[aria-selected='true'] .num { color: var(--ink-soft); }
+        .tab[aria-selected='true']:hover { background: var(--ink-button); color: #fff; }
+
+        /* ---------- Панель эксперимента ---------- */
+        .panel {
+            border-radius: 24px;
+            background: #fff;
+            padding: 36px 28px;
+        }
+        .panel .tag {
+            font-weight: 600; font-size: 15px; color: var(--blue);
+            text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px;
+        }
+        .panel h2 { font-size: 64px; margin-bottom: 18px; max-width: 900px; }
+        .panel .note { max-width: 760px; line-height: 1.5; margin-bottom: 28px; }
+        .panel .note.after { margin: 24px 0 0; color: var(--soft); }
+
+        .figures { display: grid; gap: 16px; margin-bottom: 28px; }
+        .figures img {
+            width: 100%; height: auto; display: block;
+            border-radius: 16px; border: 1px solid var(--line); background: #fff;
+        }
+
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%; border-collapse: collapse;
+            font-size: 16px; font-variant-numeric: tabular-nums;
+        }
+        th {
+            text-align: left; font-weight: 600; font-size: 14px; color: var(--soft);
+            text-transform: uppercase; letter-spacing: 0.05em;
+            padding: 0 16px 12px 0; border-bottom: 2px solid var(--ink);
+        }
+        td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+        tr:last-child td { border-bottom: 0; }
+        td.best { color: var(--blue); font-weight: 600; }
+        td.ref { color: var(--soft); font-style: italic; }
+
+        /* Обзор: таблица превращается в список-кнопки */
+        .summary { display: grid; gap: 0; }
+        .summary a {
+            display: grid; grid-template-columns: 56px minmax(180px, 280px) 1fr 24px; gap: 16px;
+            align-items: baseline; text-decoration: none;
+            padding: 16px 0; border-bottom: 1px solid var(--line);
+        }
+        .summary a:last-child { border-bottom: 0; }
+        .summary .num { font: 800 28px/1 var(--heading); color: var(--blue); }
+        .summary .name { font-weight: 600; }
+        .summary .result { color: var(--soft); line-height: 1.45; }
+        .summary a:hover .result { color: var(--ink); }
+        .summary .icon { align-self: center; color: var(--soft); }
+        .summary a:hover .icon { color: var(--blue); }
+
+        .pager { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
+        .pager .next { margin-left: auto; }
+        .main-action { background: var(--ink); color: #fff; }
+        .main-action:hover { background: var(--ink-button); color: #fff; }
+
+        @media (max-width: 1000px) {
+            h1 { font-size: 88px; }
+        }
+        @media (max-width: 760px) {
+            .page { padding: 10px 16px 32px; }
+            h1 { font-size: 64px; }
+            h2, .panel h2 { font-size: 44px; }
+            .hero { padding: 32px 0 28px; }
+            .hero .lead { font-size: 18px; }
+            .panel { padding: 28px 20px; }
+            .site-name { font-size: 21px; }
+            table { font-size: 15px; }
+            .summary a { grid-template-columns: 44px 1fr; gap: 4px 12px; }
+            .summary .result { grid-column: 2; }
+            .summary .icon { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
+    <link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/experiments.html?lang=ru">
+    <link rel="alternate" hreflang="en" href="https://rocketlauncher.space/experiments.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/experiments.html">
+</head>
+<body>
+<div class="page">
+    <header class="site-header">
+        <a class="site-name" data-lang-link href="./">rocketlauncher.space</a>
+        <div class="header-actions">
+            <a class="button" data-lang-link href="cr3bp.html">
+                <span lang="ru">Симулятор</span><span lang="en">Simulator</span>
+            </a>
+            <button id="lang" class="round" type="button"></button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <p class="tag">CR3BP · <span lang="ru">Земля–Луна</span><span lang="en">Earth–Moon</span></p>
+            <h1>
+                <span lang="ru">Численные<br>эксперименты</span>
+                <span lang="en">Numerical<br>experiments</span>
+            </h1>
+            <p class="lead hint">
+                <span lang="ru">Семь экспериментов проверяют физическую модель круговой ограниченной задачи трёх тел и точность интеграторов. Все результаты воспроизводятся по исходному коду.</span>
+                <span lang="en">Seven experiments validate the physical model of the circular restricted three-body problem and the accuracy of the integrators. All results are reproducible from the source code.</span>
+            </p>
+        </section>
+
+        <nav class="tabs" role="tablist" aria-label="Эксперименты / Experiments">
+            <button class="tab" role="tab" data-id="overview"><span lang="ru">Обзор</span><span lang="en">Overview</span></button>
+            <button class="tab" role="tab" data-id="jacobi"><span class="num">01</span><span lang="ru">Якоби</span><span lang="en">Jacobi</span></button>
+            <button class="tab" role="tab" data-id="convergence"><span class="num">02</span><span lang="ru">Сходимость</span><span lang="en">Convergence</span></button>
+            <button class="tab" role="tab" data-id="lagrange"><span class="num">03</span><span lang="ru">Лагранж</span><span lang="en">Lagrange</span></button>
+            <button class="tab" role="tab" data-id="halo"><span class="num">04</span><span lang="ru">Гало</span><span lang="en">Halo</span></button>
+            <button class="tab" role="tab" data-id="free-return"><span class="num">05</span><span lang="ru">Возврат</span><span lang="en">Free return</span></button>
+            <button class="tab" role="tab" data-id="chaos"><span class="num">06</span><span lang="ru">Хаос</span><span lang="en">Chaos</span></button>
+            <button class="tab" role="tab" data-id="thrust"><span class="num">07</span><span lang="ru">Тяга</span><span lang="en">Thrust</span></button>
+        </nav>
+
+        <!-- ---------- Обзор ---------- -->
+        <section class="panel" id="overview" role="tabpanel">
+            <p class="tag"><span lang="ru">Обзор</span><span lang="en">Overview</span></p>
+            <h2><span lang="ru">Главные результаты</span><span lang="en">Key results</span></h2>
+            <div class="summary">
+                <a href="#jacobi">
+                    <span class="num">01</span>
+                    <span class="name"><span lang="ru">Дрейф интеграла Якоби</span><span lang="en">Jacobi integral drift</span></span>
+                    <span class="result"><span lang="ru">Итерационный метод Штёрмера–Верле сохраняет интеграл Якоби с точностью 10<sup>−11</sup> — на 5 порядков лучше метода Эйлера</span><span lang="en">Iterated Störmer–Verlet preserves the Jacobi integral to 10<sup>−11</sup>, five orders of magnitude better than Euler</span></span>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a href="#convergence">
+                    <span class="num">02</span>
+                    <span class="name"><span lang="ru">Сходимость (log-log)</span><span lang="en">Convergence (log-log)</span></span>
+                    <span class="result"><span lang="ru">Итерационный Верле: наклон 1,97 ± 0,03 (R² = 0,999), ошибка 0,13 м при dt = 30 с</span><span lang="en">Iterated Verlet: slope 1.97 ± 0.03 (R² = 0.999), error 0.13 m at dt = 30 s</span></span>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a href="#lagrange">
+                    <span class="num">03</span>
+                    <span class="name"><span lang="ru">Точки Лагранжа</span><span lang="en">Lagrange points</span></span>
+                    <span class="result"><span lang="ru">L1–L5 найдены численно; аналитические приближения дают относительную ошибку 0,4–0,8%</span><span lang="en">L1–L5 found numerically; analytical approximations give a relative error of 0.4–0.8%</span></span>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a href="#halo">
+                    <span class="num">04</span>
+                    <span class="name"><span lang="ru">Гало-орбита</span><span lang="en">Halo orbit</span></span>
+                    <span class="result"><span lang="ru">Периодическая 3D-орбита у L1: период 12,2 суток, ошибка замыкания 3,6 км</span><span lang="en">Periodic 3D orbit near L1: period 12.2 days, closure error 3.6 km</span></span>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a href="#free-return">
+                    <span class="num">05</span>
+                    <span class="name"><span lang="ru">Свободный возврат</span><span lang="en">Free return</span></span>
+                    <span class="result"><span lang="ru">Пролёт Луны на 3 399 км, возврат к Земле на 8 081 км; чувствительность: +1 м/с → +89 км у Луны</span><span lang="en">Lunar flyby at 3,399 km, Earth return at 8,081 km; sensitivity: +1 m/s → +89 km at the Moon</span></span>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a href="#chaos">
+                    <span class="num">06</span>
+                    <span class="name"><span lang="ru">Хаос у L1</span><span lang="en">Chaos near L1</span></span>
+                    <span class="result"><span lang="ru">Показатель Ляпунова λ = 0,64 сут<sup>−1</sup>, горизонт предсказуемости ~2 суток</span><span lang="en">Lyapunov exponent λ = 0.64 day<sup>−1</sup>, predictability horizon ~2 days</span></span>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a href="#thrust">
+                    <span class="num">07</span>
+                    <span class="name"><span lang="ru">Малая тяга</span><span lang="en">Low thrust</span></span>
+                    <span class="result"><span lang="ru">Δv = 0,72 м/с уводит аппарат от L1 на 101 000 км; топливо 0,12 кг (0,02% от m₀)</span><span lang="en">Δv = 0.72 m/s deflects the spacecraft from L1 by 101,000 km; fuel 0.12 kg (0.02% of m₀)</span></span>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+            </div>
+        </section>
+
+        <!-- ---------- 01 Якоби ---------- -->
+        <section class="panel" id="jacobi" role="tabpanel" hidden>
+            <p class="tag"><span lang="ru">Эксперимент 01</span><span lang="en">Experiment 01</span></p>
+            <h2><span lang="ru">Дрейф интеграла Якоби</span><span lang="en">Jacobi integral drift</span></h2>
+            <p class="note">
+                <span lang="ru">Интеграл Якоби C<sub>J</sub> — единственная сохраняющаяся величина в CR3BP, поэтому его дрейф прямо измеряет точность интегратора. Сравниваются 3 интегратора × 2 режима шага в трёх сценариях.</span>
+                <span lang="en">The Jacobi integral C<sub>J</sub> is the only conserved quantity in CR3BP, so its drift directly measures integrator accuracy. 3 integrators × 2 step modes are compared across three scenarios.</span>
+            </p>
+            <div class="figures">
+                <img lang="ru" src="experiments/ru/drift_halo.png" alt="Дрейф интеграла Якоби: гало-орбита" loading="lazy">
+                <img lang="en" src="experiments/en/drift_halo.png" alt="Jacobi drift: halo orbit" loading="lazy">
+                <img lang="ru" src="experiments/ru/drift_freereturn.png" alt="Дрейф интеграла Якоби: свободный возврат" loading="lazy">
+                <img lang="en" src="experiments/en/drift_freereturn.png" alt="Jacobi drift: free return" loading="lazy">
+                <img lang="ru" src="experiments/ru/drift_chaos.png" alt="Дрейф интеграла Якоби: хаос у L1" loading="lazy">
+                <img lang="en" src="experiments/en/drift_chaos.png" alt="Jacobi drift: chaos near L1" loading="lazy">
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th><span lang="ru">Конфигурация</span><span lang="en">Configuration</span></th>
+                        <th><span lang="ru">Гало-орбита</span><span lang="en">Halo orbit</span></th>
+                        <th><span lang="ru">Свободный возврат</span><span lang="en">Free return</span></th>
+                        <th><span lang="ru">Хаос у L1</span><span lang="en">Chaos near L1</span></th>
+                    </tr>
+                    <tr><td><span lang="ru">Эйлер, фиксированный шаг</span><span lang="en">Euler, fixed step</span></td><td>2.22×10<sup>−6</sup></td><td>4.84×10<sup>−1</sup></td><td>3.12×10<sup>−2</sup></td></tr>
+                    <tr><td><span lang="ru">Эйлер, адаптивный шаг</span><span lang="en">Euler, adaptive step</span></td><td>3.53×10<sup>−7</sup></td><td>1.53×10<sup>−2</sup></td><td>1.04×10<sup>−3</sup></td></tr>
+                    <tr><td><span lang="ru">Верле с полушагом, фиксированный</span><span lang="en">Verlet half-step, fixed</span></td><td>1.10×10<sup>−6</sup></td><td>1.60×10<sup>−2</sup></td><td>2.70×10<sup>−4</sup></td></tr>
+                    <tr><td><span lang="ru">Верле с полушагом, адаптивный</span><span lang="en">Verlet half-step, adaptive</span></td><td>2.39×10<sup>−7</sup></td><td>2.21×10<sup>−4</sup></td><td>4.15×10<sup>−6</sup></td></tr>
+                    <tr><td><span lang="ru">Итерационный Верле, фиксированный</span><span lang="en">Iterated Verlet, fixed</span></td><td>3.83×10<sup>−11</sup></td><td>1.15×10<sup>−2</sup></td><td>3.98×10<sup>−4</sup></td></tr>
+                    <tr><td><span lang="ru">Итерационный Верле, адаптивный</span><span lang="en">Iterated Verlet, adaptive</span></td><td class="best">1.85×10<sup>−12</sup></td><td class="best">1.27×10<sup>−5</sup></td><td class="best">4.04×10<sup>−7</sup></td></tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- ---------- 02 Сходимость ---------- -->
+        <section class="panel" id="convergence" role="tabpanel" hidden>
+            <p class="tag"><span lang="ru">Эксперимент 02</span><span lang="en">Experiment 02</span></p>
+            <h2><span lang="ru">Сходимость интеграторов</span><span lang="en">Integrator convergence</span></h2>
+            <p class="note">
+                <span lang="ru">Ошибка положения относительно scipy RK45 при интегрировании гало-орбиты на 100 ч. Верле с полушагом из-за силы Кориолиса деградирует до O(h); итерационный Верле восстанавливает O(h²).</span>
+                <span lang="en">Position error relative to scipy RK45 when integrating a halo orbit for 100 h. The half-step Verlet degrades to O(h) because of the Coriolis force; iterated Verlet recovers O(h²).</span>
+            </p>
+            <div class="figures">
+                <img lang="ru" src="experiments/ru/loglog.png" alt="Сходимость в логарифмическом масштабе" loading="lazy">
+                <img lang="en" src="experiments/en/loglog.png" alt="Log-log convergence" loading="lazy">
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th><span lang="ru">Интегратор</span><span lang="en">Integrator</span></th>
+                        <th><span lang="ru">Наклон</span><span lang="en">Slope</span></th>
+                        <th><span lang="ru">Ошибка при dt = 30 с</span><span lang="en">Error at dt = 30 s</span></th>
+                        <th><span lang="ru">Относительная ошибка</span><span lang="en">Relative error</span> (d/d<sub>EL</sub>)</th>
+                    </tr>
+                    <tr><td><span lang="ru">Эйлер</span><span lang="en">Euler</span></td><td><span lang="ru">1,00</span><span lang="en">1.00</span></td><td><span lang="ru">8 400 м</span><span lang="en">8,400 m</span></td><td>2.2×10<sup>−5</sup></td></tr>
+                    <tr><td><span lang="ru">Верле с полушагом</span><span lang="en">Verlet half-step</span></td><td><span lang="ru">1,00</span><span lang="en">1.00</span></td><td><span lang="ru">1 900 м</span><span lang="en">1,900 m</span></td><td>4.9×10<sup>−6</sup></td></tr>
+                    <tr><td><span lang="ru">Итерационный Верле</span><span lang="en">Iterated Verlet</span></td><td class="best"><span lang="ru">1,97</span><span lang="en">1.97</span></td><td class="best"><span lang="ru">0,13 м</span><span lang="en">0.13 m</span></td><td class="best">3.4×10<sup>−10</sup></td></tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- ---------- 03 Лагранж ---------- -->
+        <section class="panel" id="lagrange" role="tabpanel" hidden>
+            <p class="tag"><span lang="ru">Эксперимент 03</span><span lang="en">Experiment 03</span></p>
+            <h2><span lang="ru">Точки Лагранжа L1–L5</span><span lang="en">Lagrange points L1–L5</span></h2>
+            <p class="note">
+                <span lang="ru">Численное нахождение точек Лагранжа (бисекция и метод Ньютона) и сравнение с аналитическими приближениями (сфера Хилла).</span>
+                <span lang="en">Numerical computation of the Lagrange points (bisection and Newton's method) and comparison with analytical approximations (Hill sphere).</span>
+            </p>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th><span lang="ru">Точка</span><span lang="en">Point</span></th>
+                        <th>x, <span lang="ru">км</span><span lang="en">km</span></th>
+                        <th>y, <span lang="ru">км</span><span lang="en">km</span></th>
+                        <th><span lang="ru">Ошибка, км</span><span lang="en">Error, km</span></th>
+                        <th><span lang="ru">Относительная ошибка</span><span lang="en">Relative error</span></th>
+                    </tr>
+                    <tr><td>L1</td><td><span lang="ru">323 696</span><span lang="en">323,696</span></td><td>0</td><td><span lang="ru">2 649</span><span lang="en">2,649</span></td><td><span lang="ru">0,82%</span><span lang="en">0.82%</span></td></tr>
+                    <tr><td>L2</td><td><span lang="ru">446 531</span><span lang="en">446,531</span></td><td>0</td><td><span lang="ru">1 977</span><span lang="en">1,977</span></td><td><span lang="ru">0,44%</span><span lang="en">0.44%</span></td></tr>
+                    <tr><td>L3</td><td><span lang="ru">−386 651</span><span lang="en">−386,651</span></td><td>0</td><td><span lang="ru">2 779</span><span lang="en">2,779</span></td><td><span lang="ru">0,72%</span><span lang="en">0.72%</span></td></tr>
+                    <tr><td>L4</td><td><span lang="ru">188 080</span><span lang="en">188,080</span></td><td><span lang="ru">332 920</span><span lang="en">332,920</span></td><td><span lang="ru">2 812</span><span lang="en">2,812</span></td><td><span lang="ru">0,74%</span><span lang="en">0.74%</span></td></tr>
+                    <tr><td>L5</td><td><span lang="ru">188 080</span><span lang="en">188,080</span></td><td><span lang="ru">−332 920</span><span lang="en">−332,920</span></td><td><span lang="ru">2 812</span><span lang="en">2,812</span></td><td><span lang="ru">0,74%</span><span lang="en">0.74%</span></td></tr>
+                </table>
+            </div>
+            <p class="note after">
+                <span lang="ru">Остаточное ускорение в найденных точках: &lt; 10<sup>−18</sup> м/с².</span>
+                <span lang="en">Residual acceleration at the found points: &lt; 10<sup>−18</sup> m/s².</span>
+            </p>
+        </section>
+
+        <!-- ---------- 04 Гало ---------- -->
+        <section class="panel" id="halo" role="tabpanel" hidden>
+            <p class="tag"><span lang="ru">Эксперимент 04</span><span lang="en">Experiment 04</span></p>
+            <h2><span lang="ru">Гало-орбита у L1</span><span lang="en">Halo orbit near L1</span></h2>
+            <p class="note">
+                <span lang="ru">Периодическая 3D-орбита: начальное приближение Ричардсона (3-й порядок) и дифференциальная коррекция (метод стрельбы).</span>
+                <span lang="en">Periodic 3D orbit: Richardson's initial approximation (3rd order) plus differential correction (shooting method).</span>
+            </p>
+            <div class="figures">
+                <img lang="ru" src="experiments/ru/halo_3d.png" alt="Гало-орбита в 3D" loading="lazy">
+                <img lang="en" src="experiments/en/halo_3d.png" alt="3D halo orbit" loading="lazy">
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <tr><th><span lang="ru">Параметр</span><span lang="en">Parameter</span></th><th><span lang="ru">Значение</span><span lang="en">Value</span></th></tr>
+                    <tr><td><span lang="ru">Амплитуда A<sub>z</sub></span><span lang="en">Amplitude A<sub>z</sub></span></td><td><span lang="ru">15 000 км</span><span lang="en">15,000 km</span></td></tr>
+                    <tr><td><span lang="ru">Период</span><span lang="en">Period</span></td><td><span lang="ru">293,4 ч (12,2 суток)</span><span lang="en">293.4 h (12.2 days)</span></td></tr>
+                    <tr><td><span lang="ru">Ошибка замыкания</span><span lang="en">Closure error</span></td><td><span lang="ru">3,6 км</span><span lang="en">3.6 km</span></td></tr>
+                    <tr><td><span lang="ru">Дрейф интеграла Якоби</span><span lang="en">Jacobi drift</span></td><td>3.8×10<sup>−11</sup></td></tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- ---------- 05 Свободный возврат ---------- -->
+        <section class="panel" id="free-return" role="tabpanel" hidden>
+            <p class="tag"><span lang="ru">Эксперимент 05</span><span lang="en">Experiment 05</span></p>
+            <h2><span lang="ru">Траектория свободного возврата</span><span lang="en">Free return trajectory</span></h2>
+            <p class="note">
+                <span lang="ru">Баллистическая траектория типа «Аполлона-13»: старт с низкой околоземной орбиты, облёт Луны и возвращение к Земле без включения двигателя.</span>
+                <span lang="en">An Apollo 13–type ballistic trajectory: launch from low Earth orbit, lunar flyby and return to Earth without firing the engine.</span>
+            </p>
+            <div class="figures">
+                <img lang="ru" src="experiments/ru/free_return_trajectory.png" alt="Траектория свободного возврата" loading="lazy">
+                <img lang="en" src="experiments/en/free_return_trajectory.png" alt="Free return trajectory" loading="lazy">
+                <img lang="ru" src="experiments/ru/sensitivity.png" alt="Чувствительность" loading="lazy">
+                <img lang="en" src="experiments/en/sensitivity.png" alt="Sensitivity" loading="lazy">
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <tr><th><span lang="ru">Параметр</span><span lang="en">Parameter</span></th><th><span lang="ru">Значение</span><span lang="en">Value</span></th></tr>
+                    <tr><td><span lang="ru">Угол старта</span><span lang="en">Launch angle</span></td><td><span lang="ru">226,5°</span><span lang="en">226.5°</span></td></tr>
+                    <tr><td><span lang="ru">Скорость отлёта к Луне (TLI)</span><span lang="en">Trans-lunar injection velocity (TLI)</span></td><td><span lang="ru">10 779 м/с</span><span lang="en">10,779 m/s</span></td></tr>
+                    <tr><td><span lang="ru">Пролёт Луны</span><span lang="en">Lunar flyby</span></td><td><span lang="ru">3 399 км (t = 63,6 ч)</span><span lang="en">3,399 km (t = 63.6 h)</span></td></tr>
+                    <tr><td><span lang="ru">Возврат к Земле</span><span lang="en">Earth return</span></td><td><span lang="ru">8 081 км (t = 168,1 ч)</span><span lang="en">8,081 km (t = 168.1 h)</span></td></tr>
+                    <tr><td><span lang="ru">Чувствительность: +1 м/с → Δr у Луны</span><span lang="en">Sensitivity: +1 m/s → Δr at the Moon</span></td><td><span lang="ru">≈ 89 км</span><span lang="en">≈ 89 km</span></td></tr>
+                    <tr><td><span lang="ru">Чувствительность: +1 м/с → Δr у Земли</span><span lang="en">Sensitivity: +1 m/s → Δr at the Earth</span></td><td><span lang="ru">≈ 242 км</span><span lang="en">≈ 242 km</span></td></tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- ---------- 06 Хаос ---------- -->
+        <section class="panel" id="chaos" role="tabpanel" hidden>
+            <p class="tag"><span lang="ru">Эксперимент 06</span><span lang="en">Experiment 06</span></p>
+            <h2><span lang="ru">Хаотическая чувствительность у L1</span><span lang="en">Chaotic sensitivity near L1</span></h2>
+            <p class="note">
+                <span lang="ru">16 траекторий стартуют из L1 с одинаковой скоростью 10 м/с, но в разных направлениях. Скорость одна — судьбы качественно разные.</span>
+                <span lang="en">16 trajectories start from L1 at the same speed of 10 m/s but in different directions. Same speed, qualitatively different fates.</span>
+            </p>
+            <div class="figures">
+                <img lang="ru" src="experiments/ru/chaos_fan.png" alt="Веер траекторий" loading="lazy">
+                <img lang="en" src="experiments/en/chaos_fan.png" alt="Trajectory fan" loading="lazy">
+                <img lang="ru" src="experiments/ru/divergence.png" alt="Расхождение траекторий" loading="lazy">
+                <img lang="en" src="experiments/en/divergence.png" alt="Divergence" loading="lazy">
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <tr><th><span lang="ru">Параметр</span><span lang="en">Parameter</span></th><th><span lang="ru">Значение</span><span lang="en">Value</span></th></tr>
+                    <tr><td><span lang="ru">Показатель Ляпунова λ</span><span lang="en">Lyapunov exponent λ</span></td><td><span lang="ru">0,64 ± 0,16 сут<sup>−1</sup></span><span lang="en">0.64 ± 0.16 day<sup>−1</sup></span></td></tr>
+                    <tr><td><span lang="ru">Время Ляпунова τ = 1/λ</span><span lang="en">Lyapunov time τ = 1/λ</span></td><td><span lang="ru">1,6 суток</span><span lang="en">1.6 days</span></td></tr>
+                    <tr><td><span lang="ru">Горизонт предсказуемости</span><span lang="en">Predictability horizon</span></td><td><span lang="ru">~2 суток</span><span lang="en">~2 days</span></td></tr>
+                </table>
+            </div>
+            <p class="note after">
+                <span lang="ru">Траектории расходятся экспоненциально (пунктир на графике — аппроксимация e<sup>λt</sup>). Одни уходят к Луне (~380 000 км), другие петляют вокруг Земли (~80–120 тыс. км).</span>
+                <span lang="en">Trajectories diverge exponentially (the dashed line on the plot is an e<sup>λt</sup> fit). Some escape toward the Moon (~380,000 km), others loop around the Earth (~80,000–120,000 km).</span>
+            </p>
+        </section>
+
+        <!-- ---------- 07 Тяга ---------- -->
+        <section class="panel" id="thrust" role="tabpanel" hidden>
+            <p class="tag"><span lang="ru">Эксперимент 07</span><span lang="en">Experiment 07</span></p>
+            <h2><span lang="ru">Влияние малой тяги на траекторию</span><span lang="en">Low-thrust effects on the trajectory</span></h2>
+            <p class="note">
+                <span lang="ru">Даже малая тяга (&lt;1% от начальной скорости) радикально меняет траекторию в CR3BP.</span>
+                <span lang="en">Even a small thrust (&lt;1% of the initial velocity) radically changes the trajectory in CR3BP.</span>
+            </p>
+            <div class="figures">
+                <img lang="ru" src="experiments/ru/thrust_comparison.png" alt="Сравнение траекторий" loading="lazy">
+                <img lang="en" src="experiments/en/thrust_comparison.png" alt="Trajectory comparison" loading="lazy">
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th><span lang="ru">Сценарий</span><span lang="en">Scenario</span></th>
+                        <th>Δv</th>
+                        <th><span lang="ru">Топливо (хим.)</span><span lang="en">Fuel (chem.)</span></th>
+                        <th><span lang="ru">Результат</span><span lang="en">Result</span></th>
+                    </tr>
+                    <tr>
+                        <td><span lang="ru">Земля → Луна (5 Н, 3 ч)</span><span lang="en">Earth → Moon (5 N, 3 h)</span></td>
+                        <td><span lang="ru">108 м/с</span><span lang="en">108 m/s</span></td>
+                        <td><span lang="ru">18 кг (3,6%)</span><span lang="en">18 kg (3.6%)</span></td>
+                        <td><span lang="ru">Пролёт Луны: 2 494 км</span><span lang="en">Lunar flyby: 2,494 km</span></td>
+                    </tr>
+                    <tr>
+                        <td><span lang="ru">Уход из L1 (0,05 Н, 2 ч)</span><span lang="en">Escape from L1 (0.05 N, 2 h)</span></td>
+                        <td><span lang="ru">0,72 м/с</span><span lang="en">0.72 m/s</span></td>
+                        <td><span lang="ru">0,12 кг (0,02%)</span><span lang="en">0.12 kg (0.02%)</span></td>
+                        <td><span lang="ru">Отклонение: 101 000 км</span><span lang="en">Departure: 101,000 km</span></td>
+                    </tr>
+                    <tr>
+                        <td class="ref" colspan="4"><span lang="ru">Для сравнения: идеальный гомановский перелёт НОО → Луна требует Δv ≈ 3 134 м/с (328 кг топлива из 500 кг)</span><span lang="en">For reference: an ideal Hohmann transfer LEO → Moon requires Δv ≈ 3,134 m/s (328 kg of fuel out of 500 kg)</span></td>
+                    </tr>
+                </table>
+            </div>
+            <p class="note after">
+                <span lang="ru">Расход топлива — по формуле Циолковского (I<sub>sp</sub> = 300 с, m<sub>0</sub> = 500 кг). Малая тяга — корректирующий манёвр, а не замена импульсного перелёта.</span>
+                <span lang="en">Fuel consumption from the Tsiolkovsky equation (I<sub>sp</sub> = 300 s, m<sub>0</sub> = 500 kg). Low thrust is a correction maneuver, not a replacement for an impulsive transfer.</span>
+            </p>
+        </section>
+
+        <nav class="pager" aria-label="Соседние эксперименты / Adjacent experiments">
+            <button class="prev" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                <span lang="ru">Назад</span><span lang="en">Previous</span>
+            </button>
+            <button class="next main-action" type="button">
+                <span lang="ru">Дальше</span><span lang="en">Next</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+        </nav>
+    </main>
+</div>
+
+<script>
+    (function () {
+        'use strict';
+        const attempt = f => { try { return f(); } catch (e) { return null; } };
+        const root = document.documentElement;
+
+        // ---------- Язык ----------
+        function applyLang() {
+            const lang = root.lang;
+            // На кнопке написан язык, на который она переключит
+            const button = document.getElementById('lang');
+            button.textContent = lang === 'ru' ? 'EN' : 'RU';
+            button.setAttribute('aria-label', lang === 'ru' ? 'English version' : 'Русская версия');
+            document.title = lang === 'ru'
+                ? 'Численные эксперименты — rocketlauncher.space'
+                : 'Numerical experiments — rocketlauncher.space';
+            document.querySelector('meta[property="og:locale"]').content = lang === 'ru' ? 'ru_RU' : 'en_US';
+            // Язык передаётся и в ссылках на главную и симулятор
+            document.querySelectorAll('[data-lang-link]').forEach(a => {
+                const url = new URL(a.getAttribute('href'), location.href);
+                url.searchParams.set('lang', lang);
+                a.href = url.href;
+            });
+        }
+
+        document.getElementById('lang').addEventListener('click', () => {
+            const lang = root.lang === 'ru' ? 'en' : 'ru';
+            root.lang = lang;
+            // Выбор общий с главной, симулятором CR3BP и «Миллионом кораблей»
+            attempt(() => localStorage.setItem('cr3bp_lang', lang));
+            attempt(() => localStorage.setItem('ships-lang', lang));
+            attempt(() => {
+                const url = new URL(location.href);
+                url.searchParams.set('lang', lang);
+                history.replaceState(null, '', url);
+            });
+            applyLang();
+        });
+        applyLang();
+
+        // ---------- Вкладки: открытый эксперимент хранится в #адресе ----------
+        const tabs = [...document.querySelectorAll('.tab')];
+        const ids = tabs.map(t => t.dataset.id);
+        const prev = document.querySelector('.pager .prev');
+        const next = document.querySelector('.pager .next');
+
+        function show(id, focusTab) {
+            if (!ids.includes(id)) id = ids[0];
+            const index = ids.indexOf(id);
+            tabs.forEach(t => {
+                const on = t.dataset.id === id;
+                t.setAttribute('aria-selected', on);
+                t.setAttribute('aria-controls', t.dataset.id);
+                t.tabIndex = on ? 0 : -1;
+                if (on) {
+                    t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                    if (focusTab) t.focus();
+                }
+            });
+            ids.forEach(p => { document.getElementById(p).hidden = p !== id; });
+            prev.hidden = index === 0;
+            next.hidden = index === ids.length - 1;
+        }
+
+        function go(id, focusTab) {
+            attempt(() => history.replaceState(null, '', id === ids[0] ? location.pathname + location.search : '#' + id));
+            show(id, focusTab);
+        }
+
+        tabs.forEach(t => t.addEventListener('click', () => go(t.dataset.id)));
+        document.querySelector('.tabs').addEventListener('keydown', e => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+            if (!step) return;
+            const current = ids.indexOf(document.activeElement.dataset.id);
+            go(ids[(current + step + ids.length) % ids.length], true);
+            e.preventDefault();
+        });
+        document.querySelectorAll('.summary a').forEach(a => a.addEventListener('click', e => {
+            e.preventDefault();
+            go(a.getAttribute('href').slice(1));
+            document.querySelector('.tabs').scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }));
+        function step(d) {
+            const current = ids.indexOf(document.querySelector('.tab[aria-selected="true"]').dataset.id);
+            go(ids[current + d]);
+            document.querySelector('.tabs').scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }
+        prev.addEventListener('click', () => step(-1));
+        next.addEventListener('click', () => step(1));
+        window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+        show(location.hash.slice(1));
+    })();
+</script>
+</body>
+</html>
