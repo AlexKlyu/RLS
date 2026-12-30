@@ -17,14 +17,48 @@
     </script>
     <noscript><div><img src="https://mc.yandex.ru/watch/108335923" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     <!-- /Yandex.Metrika counter -->
-    <title>rocketlauncher.space — орбитальная лаборатория</title>
-    <meta name="description" content="Задача трёх тел Земля–Луна в браузере: 3D-симулятор траекторий, карта хаоса из миллиона кораблей и препринт о гравитационном манёвре на малой тяге. The Earth–Moon three-body problem in your browser: a 3D trajectory simulator, a chaos map of a million ships and a preprint on low-thrust gravity assists.">
-    <link rel="canonical" href="https://rocketlauncher.space/">
+    <title>Задача трёх тел: 3D-симулятор и карта хаоса — rocketlauncher.space</title>
+    <meta name="description" content="Задача трёх тел Земля–Луна прямо в браузере: 3D-симулятор траекторий, карта хаоса из миллиона кораблей, численные эксперименты и препринт о гравитационном манёвре с малой тягой.">
+    <link rel="alternate" hreflang="en" href="https://rocketlauncher.space/">
+    <link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/?lang=ru">
+    <link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Орбитальная лаборатория — rocketlauncher.space">
-    <meta property="og:description" content="Симуляторы и исследования по небесной механике и космической баллистике. Всё работает прямо в браузере.">
+    <meta property="og:site_name" content="rocketlauncher.space">
+    <meta property="og:title" content="Задача трёх тел: 3D-симулятор и карта хаоса — rocketlauncher.space">
+    <meta property="og:description" content="Задача трёх тел Земля–Луна прямо в браузере: 3D-симулятор траекторий, карта хаоса из миллиона кораблей, численные эксперименты и препринт о гравитационном манёвре с малой тягой.">
     <meta property="og:url" content="https://rocketlauncher.space/">
     <meta property="og:locale" content="ru_RU">
+    <meta property="og:image" content="https://rocketlauncher.space/img/og-main.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://rocketlauncher.space/#site", "url": "https://rocketlauncher.space/", "name": "rocketlauncher.space", "alternateName": ["Орбитальная лаборатория", "Orbital lab"], "inLanguage": ["ru", "en"]}, {"@type": "ScholarlyArticle", "headline": "Efficiency of Low-Thrust Gravity Assist", "alternativeHeadline": "Эффективность низкотягового гравитационного манёвра", "author": {"@type": "Person", "name": "А. В. Ключников", "alternateName": "A. V. Kliuchnikov", "url": "https://rocketlauncher.space/"}, "url": "https://rocketlauncher.space/LTGA_en.pdf", "inLanguage": ["en", "ru"], "isAccessibleForFree": true}]}</script>
+    <script>
+        // Заголовок, описание и адрес страницы для поисковиков на выбранном языке.
+        // Английская версия живёт на адресе без ?lang, русская на ?lang=ru.
+        // canonical ставится только здесь: в HTML его быть не должно, иначе версии спорят.
+        window.pageMeta = lang => {
+            const [title, description] = {
+                ru: ["Задача трёх тел: 3D-симулятор и карта хаоса — rocketlauncher.space", "Задача трёх тел Земля–Луна прямо в браузере: 3D-симулятор траекторий, карта хаоса из миллиона кораблей, численные эксперименты и препринт о гравитационном манёвре с малой тягой."],
+                en: ["Three-Body Problem Simulator and Chaos Map — rocketlauncher.space", "The Earth–Moon three-body problem in your browser: a 3D trajectory simulator, a chaos map of a million ships, numerical experiments and a preprint on low-thrust gravity assists."]
+            }[lang];
+            const url = 'https://rocketlauncher.space/' + (lang === 'ru' ? '?lang=ru' : '');
+            const set = (selector, value) => { document.querySelector(selector).content = value; };
+            document.title = title;
+            set('meta[name="description"]', description);
+            set('meta[property="og:title"]', title);
+            set('meta[property="og:description"]', description);
+            set('meta[property="og:url"]', url);
+            set('meta[property="og:locale"]', lang === 'ru' ? 'ru_RU' : 'en_US');
+            let canonical = document.querySelector('link[rel="canonical"]');
+            if (!canonical) {
+                canonical = document.createElement('link');
+                canonical.rel = 'canonical';
+                document.head.append(canonical);
+            }
+            canonical.href = url;
+        };
+    </script>
     <meta name="theme-color" content="#f4f3fa">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600&display=swap">
 
@@ -236,14 +270,14 @@
                 <span lang="en">Orbital<br>lab</span>
             </h1>
             <p class="lead hint">
-                <span lang="ru">Симуляторы и исследования по небесной механике и космической баллистике. Всё работает прямо в браузере.</span>
-                <span lang="en">Simulators and research in celestial mechanics and astrodynamics. Everything runs right in your browser.</span>
+                <span lang="ru">Симуляторы и исследования по небесной механике: задача трёх тел, точки Лагранжа, траектории Земля–Луна. Всё работает прямо в браузере.</span>
+                <span lang="en">Simulators and research in celestial mechanics: the three-body problem, Lagrange points, Earth–Moon trajectories. Everything runs right in your browser.</span>
             </p>
         </section>
 
         <section class="projects" aria-label="Проекты / Projects">
             <article class="card blue">
-                <img class="thumb" src="img/cr3bp.jpg" width="96" height="96" alt="">
+                <img class="thumb" src="img/cr3bp.jpg" width="96" height="96" alt="Траектории в задаче трёх тел Земля–Луна / Earth–Moon three-body trajectories">
                 <span class="tag"><span lang="ru">3D-симулятор</span><span lang="en">3D simulator</span></span>
                 <h2>CR3BP</h2>
                 <p>
@@ -259,7 +293,7 @@
             </article>
 
             <article class="card red">
-                <img class="thumb" src="img/millionships.jpg" width="96" height="96" alt="">
+                <img class="thumb" src="img/millionships.jpg" width="96" height="96" alt="Карта хаоса в задаче трёх тел / Three-body chaos map">
                 <span class="tag"><span lang="ru">Карта хаоса</span><span lang="en">Chaos map</span></span>
                 <h2><span lang="ru">Миллион кораблей</span><span lang="en">A million ships</span></h2>
                 <p>
@@ -333,10 +367,7 @@
             const button = document.getElementById('lang');
             button.textContent = lang === 'ru' ? 'EN' : 'RU';
             button.setAttribute('aria-label', lang === 'ru' ? 'English version' : 'Русская версия');
-            document.title = lang === 'ru'
-                ? 'rocketlauncher.space — орбитальная лаборатория'
-                : 'rocketlauncher.space — orbital lab';
-            document.querySelector('meta[property="og:locale"]').content = lang === 'ru' ? 'ru_RU' : 'en_US';
+            pageMeta(lang);
             // Симулятор понимает ?lang=, поэтому язык передаётся и в ссылках на проекты
             document.querySelectorAll('[data-lang-link]').forEach(a => {
                 const url = new URL(a.getAttribute('href'), location.href);

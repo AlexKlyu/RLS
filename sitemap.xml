@@ -1,15 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://rocketlauncher.space/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rocketlauncher.space/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/"/>
   </url>
   <url>
-    <loc>https://rocketlauncher.space/experiments.html</loc>
+    <loc>https://rocketlauncher.space/?lang=ru</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rocketlauncher.space/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/"/>
   </url>
   <url>
     <loc>https://rocketlauncher.space/simulator</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rocketlauncher.space/simulator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/simulator?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/simulator"/>
+  </url>
+  <url>
+    <loc>https://rocketlauncher.space/simulator?lang=ru</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rocketlauncher.space/simulator"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/simulator?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/simulator"/>
   </url>
   <url>
     <loc>https://rocketlauncher.space/millionships.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rocketlauncher.space/millionships.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/millionships.html?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/millionships.html"/>
+  </url>
+  <url>
+    <loc>https://rocketlauncher.space/millionships.html?lang=ru</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rocketlauncher.space/millionships.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/millionships.html?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/millionships.html"/>
+  </url>
+  <url>
+    <loc>https://rocketlauncher.space/experiments.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rocketlauncher.space/experiments.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/experiments.html?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/experiments.html"/>
+  </url>
+  <url>
+    <loc>https://rocketlauncher.space/experiments.html?lang=ru</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rocketlauncher.space/experiments.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/experiments.html?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/experiments.html"/>
+  </url>
+  <url>
+    <loc>https://rocketlauncher.space/LTGA_en.pdf</loc>
+  </url>
+  <url>
+    <loc>https://rocketlauncher.space/LTGA_ru.pdf</loc>
   </url>
 </urlset>

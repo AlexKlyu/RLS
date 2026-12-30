@@ -17,19 +17,48 @@
     </script>
     <noscript><div><img src="https://mc.yandex.ru/watch/108335923" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     <!-- /Yandex.Metrika counter -->
-    <title data-i18n="sim.trajectory_simulator_earthmoon_thr">Симулятор траекторий — Задача трёх тел Земля–Луна</title>
-    <meta name="description" content="Интерактивный 3D-симулятор траекторий космического аппарата в круговой ограниченной задаче трёх тел Земля–Луна. Настройка начальных условий, тяги и визуализация в реальном времени." data-i18n-attr-content="sim.interactive_3d_simulator_of_spacec">
-    <meta name="keywords" content="симулятор траекторий, задача трёх тел, CR3BP, 3D визуализация, космический аппарат, Земля-Луна" data-i18n-attr-content="sim.trajectory_simulator_three_body_pr">
-    <link rel="canonical" href="https://rocketlauncher.space/simulator">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="3D-симулятор траекторий — Задача трёх тел Земля–Луна" data-i18n-attr-content="sim.3d_trajectory_simulator_earthmoon_">
-    <meta property="og:description" content="Интерактивный 3D-симулятор траекторий КА в системе Земля–Луна. Работает в браузере." data-i18n-attr-content="sim.interactive_3d_spacecraft_trajecto">
-    <meta property="og:url" content="https://rocketlauncher.space/simulator">
-    <meta property="og:locale" content="ru_RU">
-
+    <title>Симулятор задачи трёх тел Земля–Луна (CR3BP) в 3D</title>
+    <meta name="description" content="Онлайн-симулятор ограниченной задачи трёх тел: точки Лагранжа L1–L5, гало-орбиты, перелёт к Луне, свободный возврат, малая тяга. Задайте начальные условия и смотрите полёт в 3D.">
     <link rel="alternate" hreflang="en" href="https://rocketlauncher.space/simulator">
     <link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/simulator?lang=ru">
     <link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/simulator">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="rocketlauncher.space">
+    <meta property="og:title" content="Симулятор задачи трёх тел Земля–Луна (CR3BP) в 3D">
+    <meta property="og:description" content="Онлайн-симулятор ограниченной задачи трёх тел: точки Лагранжа L1–L5, гало-орбиты, перелёт к Луне, свободный возврат, малая тяга. Задайте начальные условия и смотрите полёт в 3D.">
+    <meta property="og:url" content="https://rocketlauncher.space/simulator">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:image" content="https://rocketlauncher.space/img/og-cr3bp.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "url": "https://rocketlauncher.space/simulator", "name": "Three-Body Problem Simulator: Earth–Moon CR3BP in 3D", "alternateName": "Симулятор задачи трёх тел Земля–Луна (CR3BP) в 3D", "description": "Online simulator of the circular restricted three-body problem: Lagrange points L1–L5, halo orbits, lunar transfers, free return and low thrust. Set the initial conditions and watch in 3D.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and WebGL", "isAccessibleForFree": true, "inLanguage": ["ru", "en"], "author": {"@type": "Person", "name": "А. В. Ключников", "alternateName": "A. V. Kliuchnikov", "url": "https://rocketlauncher.space/"}, "image": "https://rocketlauncher.space/img/og-cr3bp.jpg", "isPartOf": {"@id": "https://rocketlauncher.space/#site"}}]}</script>
+    <script>
+        // Заголовок, описание и адрес страницы для поисковиков на выбранном языке.
+        // Английская версия живёт на адресе без ?lang, русская на ?lang=ru.
+        // canonical ставится только здесь: в HTML его быть не должно, иначе версии спорят.
+        window.pageMeta = lang => {
+            const [title, description] = {
+                ru: ["Симулятор задачи трёх тел Земля–Луна (CR3BP) в 3D", "Онлайн-симулятор ограниченной задачи трёх тел: точки Лагранжа L1–L5, гало-орбиты, перелёт к Луне, свободный возврат, малая тяга. Задайте начальные условия и смотрите полёт в 3D."],
+                en: ["Three-Body Problem Simulator: Earth–Moon CR3BP in 3D", "Online simulator of the circular restricted three-body problem: Lagrange points L1–L5, halo orbits, lunar transfers, free return and low thrust. Set the initial conditions and watch in 3D."]
+            }[lang];
+            const url = 'https://rocketlauncher.space/simulator' + (lang === 'ru' ? '?lang=ru' : '');
+            const set = (selector, value) => { document.querySelector(selector).content = value; };
+            document.title = title;
+            set('meta[name="description"]', description);
+            set('meta[property="og:title"]', title);
+            set('meta[property="og:description"]', description);
+            set('meta[property="og:url"]', url);
+            set('meta[property="og:locale"]', lang === 'ru' ? 'ru_RU' : 'en_US');
+            let canonical = document.querySelector('link[rel="canonical"]');
+            if (!canonical) {
+                canonical = document.createElement('link');
+                canonical.rel = 'canonical';
+                document.head.append(canonical);
+            }
+            canonical.href = url;
+        };
+    </script>
     <meta name="theme-color" content="#f4f3fa">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600&display=swap">
 
@@ -230,19 +259,48 @@
             #readouts { gap: 8px 26px; }
             #readouts dd { font-size: 32px; }
         }
+        /* Телефон: прокручивается вся страница, сцена остаётся сверху.
+           Показания стоят над сценой, а не поверх траекторий.
+           svh, а не dvh: сцена не прыгает, когда Safari прячет адресную строку. */
         @media (max-width: 760px) and (orientation: portrait) {
-            body, body.wide { grid-template-columns: minmax(0, 1fr); }
-            body { grid-template-rows: 56% 44%; }
-            #controls { padding-inline: 20px; }
-            #info { top: 14px; left: 20px; right: 20px; }
-            #readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
-            #readouts dt { font-size: 15px; line-height: 18px; }
-            #readouts dd { font-size: 27px; }
-            #trackSwitcher { margin-top: 4px; }
-            #infoCrash { margin-top: 6px; padding: 8px 16px; }
-            #playback { left: 16px; right: 16px; bottom: 14px; }
+            html, body { height: auto; }
+            body, body.wide { display: block; overflow: visible; }
+            body.wide { background: var(--ink); }
+            #stage {
+                position: sticky; top: 0; z-index: 1; height: 62vh; height: 62svh;
+                display: flex; flex-direction: column;
+            }
+            body.wide #stage { height: 100vh; height: 100svh; }
+            #info {
+                position: relative; inset: auto; z-index: 1; order: -1; flex: none;
+                /* Высота на две строки: третья ложится на сцену, и камера не сбивается */
+                height: 110px; padding: 12px 20px 0;
+                display: grid; grid-template-columns: 30fr 36fr 34fr; align-content: start;
+                gap: 8px 10px;
+            }
+            #readouts { display: contents; }
+            #readouts dt { font-size: 14px; line-height: 17px; white-space: nowrap; }
+            #readouts dd { font-size: 23px; min-width: 0; }
+            #readouts .engine { grid-column: span 2; }
+            #trackSwitcher { margin: 0 0 0 -10px; gap: 0; align-self: center; }
+            #trackSwitcher button { width: 36px; min-height: 40px; }
+            #trackLabel { min-width: 0; font-size: 15px; white-space: nowrap; }
+            #infoCrash {
+                grid-column: 1 / -1; margin: 6px 0 0; padding: 8px 16px;
+            }
+            #container { position: relative; inset: auto; flex: 1; }
+            #container canvas { position: absolute; }
+            #playback { position: static; flex: none; padding: 8px 16px 12px; }
             #playback #play-pause { min-width: 96px; padding-inline: 12px; }
             #timeline { margin: 0 6px; }
+            #controls {
+                height: auto; overflow: visible;
+                padding: 18px 20px calc(32px + env(safe-area-inset-bottom));
+            }
+        }
+        @media (max-width: 359px) and (orientation: portrait) {
+            #readouts dt { font-size: 13px; }
+            #readouts dd { font-size: 19px; }
         }
         @media (max-height: 480px) and (orientation: landscape) {
             body { grid-template-columns: minmax(0, 1fr) 300px; }
@@ -300,7 +358,7 @@
                     <button id="lang" class="round" type="button"></button>
                 </div>
             </div>
-            <p data-i18n="sim.intro">Симулятор полётов между Землёй и Луной. Выберите сценарий, нажмите «Пуск» и смотрите, куда полетит корабль.</p>
+            <p data-i18n="sim.intro">Симулятор задачи трёх тел: полёты между Землёй и Луной. Выберите сценарий, нажмите «Пуск» и смотрите, куда полетит корабль.</p>
         </section>
 
         <section>
@@ -635,7 +693,7 @@
             "sim.reset": {"en": "Back to start", "ru": "В начало"},
             "sim.timeline": {"en": "Moment of the flight", "ru": "Момент полёта"},
             "sim.toggle_panel": {"en": "Hide or show the panel", "ru": "Скрыть или показать панель"},
-            "sim.intro": {"en": "A simulator of flights between the Earth and the Moon. Pick a scenario, press “Play” and watch where the ship goes.", "ru": "Симулятор полётов между Землёй и Луной. Выберите сценарий, нажмите «Пуск» и смотрите, куда полетит корабль."},
+            "sim.intro": {"en": "A three-body problem simulator: flights between the Earth and the Moon. Pick a scenario, press “Play” and watch where the ship goes.", "ru": "Симулятор задачи трёх тел: полёты между Землёй и Луной. Выберите сценарий, нажмите «Пуск» и смотрите, куда полетит корабль."},
             "sim.settings": {"en": "Settings", "ru": "Настройки"},
             "sim.position_hint": {"en": "The Earth sits at X ≈ −4.7, the Moon at X ≈ 383.", "ru": "Земля стоит на X ≈ −4,7, Луна на X ≈ 383."},
             "sim.verlet": {"en": "Verlet", "ru": "Верле"},
@@ -700,12 +758,7 @@
                         if (name.startsWith('data-i18n-attr-')) el.setAttribute(name.slice(15), t(value));
                     }
                 });
-                const canonical = document.querySelector('link[rel="canonical"]');
-                const url = new URL(canonical.href);
-                if (current === 'en') url.searchParams.delete('lang');
-                else url.searchParams.set('lang', current);
-                canonical.href = url.href;
-                document.querySelector('meta[property="og:locale"]').content = current === 'ru' ? 'ru_RU' : 'en_US';
+                pageMeta(current);
 
                 // На кнопке написан язык, на который она переключит
                 const button = document.getElementById('lang');

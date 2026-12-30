@@ -16,19 +16,51 @@
     </script>
     <noscript><div><img src="https://mc.yandex.ru/watch/108335923" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     <!-- /Yandex.Metrika counter -->
-    <title>Миллион кораблей</title>
+    <title>Миллион кораблей: карта хаоса в задаче трёх тел</title>
+    <meta name="description" content="Интерактивная карта хаоса в ограниченной задаче трёх тел. Каждый пиксель — корабль: видеокарта считает, упадёт он или улетит. Фрактал, сечение Пуанкаре, системы из нескольких звёзд.">
+    <link rel="alternate" hreflang="en" href="https://rocketlauncher.space/millionships.html">
+    <link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/millionships.html?lang=ru">
+    <link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/millionships.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="rocketlauncher.space">
+    <meta property="og:title" content="Миллион кораблей: карта хаоса в задаче трёх тел">
+    <meta property="og:description" content="Интерактивная карта хаоса в ограниченной задаче трёх тел. Каждый пиксель — корабль: видеокарта считает, упадёт он или улетит. Фрактал, сечение Пуанкаре, системы из нескольких звёзд.">
+    <meta property="og:url" content="https://rocketlauncher.space/millionships.html">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:image" content="https://rocketlauncher.space/img/og-ships.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "url": "https://rocketlauncher.space/millionships.html", "name": "A Million Ships: Chaos Map of the Three-Body Problem", "alternateName": "Миллион кораблей: карта хаоса в задаче трёх тел", "description": "An interactive chaos map of the restricted three-body problem. Every pixel is a ship, and your GPU computes its fate live. Explore the fractal, the Poincaré section and multi-star systems.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and WebGL", "isAccessibleForFree": true, "inLanguage": ["ru", "en"], "author": {"@type": "Person", "name": "А. В. Ключников", "alternateName": "A. V. Kliuchnikov", "url": "https://rocketlauncher.space/"}, "image": "https://rocketlauncher.space/img/og-ships.jpg", "isPartOf": {"@id": "https://rocketlauncher.space/#site"}}]}</script>
+    <script>
+        // Заголовок, описание и адрес страницы для поисковиков на выбранном языке.
+        // Английская версия живёт на адресе без ?lang, русская на ?lang=ru.
+        // canonical ставится только здесь: в HTML его быть не должно, иначе версии спорят.
+        window.pageMeta = lang => {
+            const [title, description] = {
+                ru: ["Миллион кораблей: карта хаоса в задаче трёх тел", "Интерактивная карта хаоса в ограниченной задаче трёх тел. Каждый пиксель — корабль: видеокарта считает, упадёт он или улетит. Фрактал, сечение Пуанкаре, системы из нескольких звёзд."],
+                en: ["A Million Ships: Chaos Map of the Three-Body Problem", "An interactive chaos map of the restricted three-body problem. Every pixel is a ship, and your GPU computes its fate live. Explore the fractal, the Poincaré section and multi-star systems."]
+            }[lang];
+            const url = 'https://rocketlauncher.space/millionships.html' + (lang === 'ru' ? '?lang=ru' : '');
+            const set = (selector, value) => { document.querySelector(selector).content = value; };
+            document.title = title;
+            set('meta[name="description"]', description);
+            set('meta[property="og:title"]', title);
+            set('meta[property="og:description"]', description);
+            set('meta[property="og:url"]', url);
+            set('meta[property="og:locale"]', lang === 'ru' ? 'ru_RU' : 'en_US');
+            let canonical = document.querySelector('link[rel="canonical"]');
+            if (!canonical) {
+                canonical = document.createElement('link');
+                canonical.rel = 'canonical';
+                document.head.append(canonical);
+            }
+            canonical.href = url;
+        };
+    </script>
     <meta
       name="claude:search"
       content="Интерактивная карта хаоса в ограниченной задаче трёх тел, на русском и английском (interactive CR3BP chaos map). Каждый пиксель — отдельный корабль, WebGL считает его судьбу: упал на Землю, упал на Луну, улетел или остался. Можно приближать фрактал, менять скорость, запускать корабль с двойником, смотреть сечение Пуанкаре. Есть экскурсия по красивым местам, системы из двух, трёх и четырёх звёзд, инструкция с физикой."
-    />
-    <meta
-      name="description"
-      content="Every pixel is a ship released near the Earth and the Moon. An interactive chaos map of the restricted three-body problem, computed live on your GPU."
-    />
-    <meta property="og:title" content="A Million Ships" />
-    <meta
-      property="og:description"
-      content="Every pixel is a ship released near the Earth and the Moon. An interactive chaos map of the restricted three-body problem."
     />
     <meta name="theme-color" content="#f4f3fa" />
     <link
@@ -41,11 +73,14 @@
       href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600&display=swap"
     />
     <script>
-      // Язык выбирается до отрисовки страницы: сохранённый или язык браузера.
+      // Язык выбирается до отрисовки страницы: ?lang= в адресе, сохранённый или язык браузера.
       {
         let language = null;
         try {
-          language = localStorage.getItem('ships-lang');
+          language = new URLSearchParams(location.search).get('lang');
+          if (language !== 'ru' && language !== 'en') {
+            language = localStorage.getItem('ships-lang');
+          }
         } catch (error) {}
         if (language !== 'ru' && language !== 'en') {
           language = /^ru/i.test(navigator.language) ? 'ru' : 'en';
@@ -2897,7 +2932,7 @@ void main() {
                   : '0 — покой относительно тел, 1 — относительно далёких звёзд.',
           );
 
-          document.title = translate('Миллион кораблей', 'A million ships');
+          pageMeta(isEnglish() ? 'en' : 'ru');
           for (const [id, russian, english] of [
             [
               'overlay',
@@ -3958,6 +3993,11 @@ void main() {
 
           try {
             localStorage.setItem('ships-lang', language);
+          } catch (error) {}
+          try {
+            const url = new URL(location.href);
+            url.searchParams.set('lang', language);
+            history.replaceState(null, '', url);
           } catch (error) {}
           updatePanel();
         };

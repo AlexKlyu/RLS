@@ -17,14 +17,48 @@
     </script>
     <noscript><div><img src="https://mc.yandex.ru/watch/108335923" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     <!-- /Yandex.Metrika counter -->
-    <title>Численные эксперименты — rocketlauncher.space</title>
-    <meta name="description" content="Семь численных экспериментов в круговой ограниченной задаче трёх тел Земля–Луна: дрейф интеграла Якоби, сходимость интеграторов, точки Лагранжа, гало-орбита, траектория свободного возврата, хаос у L1, малая тяга. Seven numerical experiments in the Earth–Moon circular restricted three-body problem: Jacobi integral drift, integrator convergence, Lagrange points, halo orbit, free return, chaos near L1, low thrust.">
-    <link rel="canonical" href="https://rocketlauncher.space/experiments.html">
+    <title>Точки Лагранжа, гало-орбита и хаос в задаче трёх тел: эксперименты</title>
+    <meta name="description" content="Семь численных экспериментов в задаче трёх тел Земля–Луна: интеграл Якоби, сходимость интеграторов, точки Лагранжа, гало-орбита, свободный возврат, хаос у L1 и малая тяга.">
+    <link rel="alternate" hreflang="en" href="https://rocketlauncher.space/experiments.html">
+    <link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/experiments.html?lang=ru">
+    <link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/experiments.html">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Численные эксперименты — rocketlauncher.space">
-    <meta property="og:description" content="Проверка физической модели CR3BP и точности интеграторов: семь воспроизводимых экспериментов.">
+    <meta property="og:site_name" content="rocketlauncher.space">
+    <meta property="og:title" content="Точки Лагранжа, гало-орбита и хаос в задаче трёх тел: эксперименты">
+    <meta property="og:description" content="Семь численных экспериментов в задаче трёх тел Земля–Луна: интеграл Якоби, сходимость интеграторов, точки Лагранжа, гало-орбита, свободный возврат, хаос у L1 и малая тяга.">
     <meta property="og:url" content="https://rocketlauncher.space/experiments.html">
     <meta property="og:locale" content="ru_RU">
+    <meta property="og:image" content="https://rocketlauncher.space/img/og-cr3bp.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "url": "https://rocketlauncher.space/experiments.html", "name": "Lagrange Points, Halo Orbit and Chaos in the CR3BP: Experiments", "alternateName": "Точки Лагранжа, гало-орбита и хаос в задаче трёх тел: эксперименты", "inLanguage": ["ru", "en"], "isPartOf": {"@id": "https://rocketlauncher.space/#site"}}]}</script>
+    <script>
+        // Заголовок, описание и адрес страницы для поисковиков на выбранном языке.
+        // Английская версия живёт на адресе без ?lang, русская на ?lang=ru.
+        // canonical ставится только здесь: в HTML его быть не должно, иначе версии спорят.
+        window.pageMeta = lang => {
+            const [title, description] = {
+                ru: ["Точки Лагранжа, гало-орбита и хаос в задаче трёх тел: эксперименты", "Семь численных экспериментов в задаче трёх тел Земля–Луна: интеграл Якоби, сходимость интеграторов, точки Лагранжа, гало-орбита, свободный возврат, хаос у L1 и малая тяга."],
+                en: ["Lagrange Points, Halo Orbit and Chaos in the CR3BP: Experiments", "Seven numerical experiments in the Earth–Moon three-body problem: Jacobi integral drift, integrator convergence, Lagrange points, halo orbit, free return, chaos near L1 and low thrust."]
+            }[lang];
+            const url = 'https://rocketlauncher.space/experiments.html' + (lang === 'ru' ? '?lang=ru' : '');
+            const set = (selector, value) => { document.querySelector(selector).content = value; };
+            document.title = title;
+            set('meta[name="description"]', description);
+            set('meta[property="og:title"]', title);
+            set('meta[property="og:description"]', description);
+            set('meta[property="og:url"]', url);
+            set('meta[property="og:locale"]', lang === 'ru' ? 'ru_RU' : 'en_US');
+            let canonical = document.querySelector('link[rel="canonical"]');
+            if (!canonical) {
+                canonical = document.createElement('link');
+                canonical.rel = 'canonical';
+                document.head.append(canonical);
+            }
+            canonical.href = url;
+        };
+    </script>
     <meta name="theme-color" content="#f4f3fa">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600&display=swap">
 
@@ -210,9 +244,6 @@
             *, *::before, *::after { animation: none !important; transition: none !important; }
         }
     </style>
-    <link rel="alternate" hreflang="ru" href="https://rocketlauncher.space/experiments.html?lang=ru">
-    <link rel="alternate" hreflang="en" href="https://rocketlauncher.space/experiments.html?lang=en">
-    <link rel="alternate" hreflang="x-default" href="https://rocketlauncher.space/experiments.html">
 <script src="/v.js" defer></script>
 </head>
 <body>
@@ -539,10 +570,7 @@
             const button = document.getElementById('lang');
             button.textContent = lang === 'ru' ? 'EN' : 'RU';
             button.setAttribute('aria-label', lang === 'ru' ? 'English version' : 'Русская версия');
-            document.title = lang === 'ru'
-                ? 'Численные эксперименты — rocketlauncher.space'
-                : 'Numerical experiments — rocketlauncher.space';
-            document.querySelector('meta[property="og:locale"]').content = lang === 'ru' ? 'ru_RU' : 'en_US';
+            pageMeta(lang);
             // Язык передаётся и в ссылках на главную и симулятор
             document.querySelectorAll('[data-lang-link]').forEach(a => {
                 const url = new URL(a.getAttribute('href'), location.href);
