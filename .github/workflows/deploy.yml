@@ -1,0 +1,70 @@
+name: Deploy
+
+# Checks the site, then asks rocketlauncher.space to fast-forward to this commit.
+# No secrets: the server trusts only a GitHub OIDC token issued to this workflow
+# on main of AlexKlyu/RLS (audience rls-deploy).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-rocketlauncher
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check site
+        env:
+          # problems that are already there and should only warn, space-separated keys from the log
+          KNOWN_PROBLEMS: ""
+        run: python3 -I .github/check_site.py
+
+      - name: Deploy
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          token=$(curl -sSf --max-time 30 -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=rls-deploy" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
+          echo "::add-mask::$token"
+          code=$(curl -sS --max-time 150 -o response.json -w '%{http_code}' -X POST https://rocketlauncher.space/_deploy \
+            -H "Authorization: Bearer $token" -H 'Content-Type: application/json' --data "{\"sha\":\"$SHA\"}" || echo 000)
+          echo "server: HTTP $code $(cat response.json 2>/dev/null)"
+          if [ "$code" != 200 ]; then
+            echo "::error::Deploy failed (HTTP $code): $(cat response.json 2>/dev/null). The site stays on the previous version."
+            exit 1
+          fi
+
+      - name: Verify
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re
+          r = json.load(open("response.json"))
+          sha = os.environ["SHA"]
+          if r.get("status") not in ("deployed", "already") or r.get("sha") != sha or not re.fullmatch(r"[0-9a-f]{40}", r.get("head", "")):
+              raise SystemExit("::error::server did not confirm %s: %s" % (sha, r))
+          print("server is on %s (%s, requested %s)" % (r["head"], r["status"], sha))
+          PY
+          fail=0
+          for p in / /simulator /v.js; do
+            code=$(curl -s -o /dev/null --max-time 20 --retry 2 -w '%{http_code}' "https://rocketlauncher.space$p" || echo 000)
+            echo "$code $p"
+            [ "$code" = 200 ] || { echo "::error::https://rocketlauncher.space$p answered $code"; fail=1; }
+          done
+          exit $fail
