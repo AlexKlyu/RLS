@@ -1,3 +1,5 @@
+# Search engines and AI agents are welcome.
+# Guide for AI agents: https://rocketlauncher.space/llms.txt
 User-agent: *
 Allow: /
 

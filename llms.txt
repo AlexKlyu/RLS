@@ -1,0 +1,38 @@
+﻿# rocketlauncher.space (Орбитальная лаборатория / Orbital lab)
+
+> Free interactive tools and research on celestial mechanics by Alexander Kliuchnikov (Александр Ключников): a 3D simulator of the Earth-Moon circular restricted three-body problem (CR3BP), a GPU chaos map of the same problem, seven numerical experiments, and a preprint on low-thrust gravity assists. Everything runs in the browser, no sign-up.
+
+Every page exists in English and Russian. Add `?lang=en` or `?lang=ru` to any page URL to choose the language.
+
+The simulator and the chaos map need JavaScript and WebGL. The experiments page and the home page can be read as plain HTML; their source holds both languages, marked with `lang="ru"` and `lang="en"`.
+
+### Link to a specific flight
+
+The simulator reads initial conditions from the URL fragment, so you can give a person a link that opens a ready computed flight. Start from an example and change what you need:
+
+- [Halo orbit near L1](https://rocketlauncher.space/simulator#x0=318.1876117274&y0=0&z0=15.2283001434&vx0=0&vy0=0.1528358467&vz0=0&tEnd=293&dt=30): period about 12.2 days
+- [Free-return lunar flyby](https://rocketlauncher.space/simulator#x0=-9.3308488320&y0=-4.9115098661&z0=0&vx0=7.8190279575&vy0=-7.4199804778&vz0=0&tEnd=161.8&dt=2): passes the Moon and comes back to the Earth
+
+Parameters, all optional, joined with `&` after `#`. The language goes before the fragment: `/simulator?lang=ru#x0=...`
+
+- `x0`, `y0`, `z0`: initial position in thousands of km. Origin at the Earth-Moon barycentre, Earth at x = -4.67, Moon at x = 382.8
+- `vx0`, `vy0`, `vz0`: initial velocity in the rotating frame, km/s
+- `tEnd`: flight time, hours. `dt`: time step, seconds
+- `integrator`: `verlet` (default) or `euler`. `adaptiveStep`: `true` or `false`. `dtMin`: smallest adaptive step, seconds
+- `Fx`, `Fy`, `Fz`: thrust, newtons. `mass`: spacecraft mass, kg. `tOn`: engine start, hours. `tDuration`: burn time, seconds. `fuelRate`: fuel flow, kg/s
+
+## Interactive tools
+
+- [Three-body problem simulator (CR3BP)](https://rocketlauncher.space/simulator): 3D spacecraft trajectories in the rotating Earth-Moon frame. Built-in scenarios: Lagrange points L1-L5, halo orbits at L1 and L2, free-return lunar flyby, Earth-Moon transfers, escape from L1 with micro-thrust, chaos at L1. Verlet and Euler integrators, engine thrust, trajectory comparison, Jacobi constant drift, CSV export
+- [A Million Ships](https://rocketlauncher.space/millionships.html): chaos map of the restricted three-body problem. Every pixel is a ship; the GPU computes whether it hits the Earth, hits the Moon, escapes or keeps flying. Zoom into the fractal, launch a ship with a twin 1 km away, view the Poincare section, switch to systems of several stars
+
+## Research
+
+- [Numerical experiments](https://rocketlauncher.space/experiments.html): validation of the CR3BP model with tables and plots. Jacobi integral drift, integrator convergence, Lagrange points L1-L5, halo orbit near L1, free-return trajectory, chaotic sensitivity near L1, low-thrust effects
+- [Efficiency of Low-Thrust Gravity Assist, preprint in English (PDF)](https://rocketlauncher.space/LTGA_en.pdf): an analytical formula for the energy gain of a low-thrust burn during a hyperbolic flyby, relative to an impulsive Oberth maneuver with the same delta-v
+- [Эффективность низкотягового гравитационного манёвра, препринт на русском (PDF)](https://rocketlauncher.space/LTGA_ru.pdf): the same preprint in Russian
+
+## Site
+
+- [Home page](https://rocketlauncher.space/): overview of all projects, preprint abstract and contacts
+- [Sitemap](https://rocketlauncher.space/sitemap.xml): all pages in both languages
