@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — rocketlauncher.space</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#f4f3fa">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600&display=swap">
+    <!-- Страница открывается по любому адресу, поэтому все ссылки начинаются с / -->
+    <script>
+        // Язык выбирается до отрисовки страницы: ?lang=, затем прошлый выбор
+        // (общий с симулятором CR3BP и «Миллионом кораблей»), затем страна.
+        // Русский сам открывается только в России (по часовому поясу), в остальных странах английский.
+        (function () {
+            const attempt = f => { try { return f(); } catch (e) { return null; } };
+            const ok = l => l === 'ru' || l === 'en';
+            let lang = attempt(() => new URL(location.href).searchParams.get('lang'));
+            if (!ok(lang)) lang = attempt(() => localStorage.getItem('cr3bp_lang'));
+            if (!ok(lang)) lang = attempt(() => localStorage.getItem('ships-lang'));
+            if (!ok(lang)) {
+                const zone = attempt(() => Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+                lang = /^(Europe\/(Moscow|Kaliningrad|Samara|Saratov|Volgograd|Astrakhan|Ulyanovsk|Kirov)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Novokuznetsk|Barnaul|Tomsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Ust-Nera|Vladivostok|Srednekolymsk|Magadan|Sakhalin|Kamchatka|Anadyr))$/.test(zone) ? 'ru' : 'en';
+            }
+            document.documentElement.lang = lang;
+        })();
+    </script>
+    <style>
+        :root {
+            color-scheme: light;
+            --heading: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+            --text: 'Sofia Sans', system-ui, sans-serif;
+        }
+        html[lang='ru'] [lang='en'],
+        html[lang='en'] [lang='ru'] { display: none !important; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; min-height: 100svh; padding: 14px 24px 48px;
+            background: #f4f3fa; color: #0c0a1f; font: 17px/1.35 var(--text);
+            display: flex; flex-direction: column;
+        }
+        a { color: inherit; }
+        :focus-visible { outline: 3px solid #1238c9; outline-offset: 3px; }
+        .site-name { font: 800 26px/44px var(--heading); text-decoration: none; align-self: flex-start; }
+        main { margin: auto 0; }
+        .code { font: 800 clamp(160px, 34vw, 320px)/0.8 var(--heading); margin: 0; color: #1238c9; }
+        h1 { font: 800 clamp(44px, 8vw, 72px)/0.9 var(--heading); margin: 28px 0 14px; }
+        p { margin: 0; max-width: 520px; }
+        nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+        nav a {
+            font-weight: 600; font-size: 16px; line-height: 20px; padding: 14px 20px;
+            border-radius: 24px; background: #e3e0f2; text-decoration: none;
+        }
+        nav a:hover { background: #d3ceea; }
+        nav a:first-child { background: #0c0a1f; color: #fff; }
+        nav a:first-child:hover { background: #35315a; }
+    </style>
+</head>
+<body>
+    <a class="site-name" href="/">rocketlauncher.space</a>
+    <main>
+        <p class="code" aria-hidden="true">404</p>
+        <h1><span lang="ru">Такой страницы нет</span><span lang="en">Page not found</span></h1>
+        <p>
+            <span lang="ru">Возможно, в адресе опечатка или страницу убрали.</span>
+            <span lang="en">The address may have a typo, or the page was removed.</span>
+        </p>
+        <nav>
+            <a href="/"><span lang="ru">На главную</span><span lang="en">Home</span></a>
+            <a href="/simulator"><span lang="ru">Симулятор</span><span lang="en">Simulator</span></a>
+            <a href="/millionships.html"><span lang="ru">Миллион кораблей</span><span lang="en">A million ships</span></a>
+        </nav>
+    </main>
+</body>
+</html>
