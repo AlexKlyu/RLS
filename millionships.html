@@ -530,11 +530,14 @@
           right: 0;
           bottom: 0;
           height: 64px;
-          padding: 8px 20px;
+          padding: 7px 20px;
           background: var(--paper);
           border-bottom: 2px solid var(--line);
           flex-wrap: nowrap;
-          overflow-x: auto;
+          /* Панель листается только вбок, вверх-вниз она не двигается */
+          overflow: auto hidden;
+          overscroll-behavior: none;
+          touch-action: pan-x;
           pointer-events: auto;
           scrollbar-width: none;
         }
