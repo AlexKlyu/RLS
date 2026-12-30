@@ -73,7 +73,8 @@
       href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;600&display=swap"
     />
     <script>
-      // Язык выбирается до отрисовки страницы: ?lang= в адресе, сохранённый или язык браузера.
+      // Язык выбирается до отрисовки страницы: ?lang= в адресе, сохранённый или по стране.
+      // Русский сам открывается только в России (по часовому поясу), в остальных странах английский.
       {
         let language = null;
         try {
@@ -83,7 +84,11 @@
           }
         } catch (error) {}
         if (language !== 'ru' && language !== 'en') {
-          language = /^ru/i.test(navigator.language) ? 'ru' : 'en';
+          let zone = '';
+          try {
+            zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          } catch (error) {}
+          language = /^(Europe\/(Moscow|Kaliningrad|Samara|Saratov|Volgograd|Astrakhan|Ulyanovsk|Kirov)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Novokuznetsk|Barnaul|Tomsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Ust-Nera|Vladivostok|Srednekolymsk|Magadan|Sakhalin|Kamchatka|Anadyr))$/.test(zone) ? 'ru' : 'en';
         }
         document.documentElement.lang = language;
       }
@@ -486,9 +491,33 @@
         }
       }
       @media (max-width: 760px) {
-        body {
-          grid-template-columns: minmax(0, 1fr);
-          grid-template-rows: 56% 44%;
+        /* Прокручивается вся страница. Карта уезжает вверх вместе с ней,
+           от неё остаётся полоса в 28% экрана с кнопками, чтобы не закрывать текст.
+           svh, а не dvh: карта не пересчитывается, когда Safari прячет адресную строку. */
+        html,
+        body:not(.tour) {
+          height: auto;
+        }
+        body:not(.tour) {
+          display: block;
+          overflow: visible;
+        }
+        body.tour {
+          height: 100vh;
+          height: 100svh;
+        }
+        body:not(.tour) #map {
+          position: sticky;
+          top: -28vh;
+          top: -28svh;
+          z-index: 1;
+          height: 56vh;
+          height: 56svh;
+        }
+        aside {
+          height: auto;
+          overflow: visible;
+          padding-bottom: calc(32px + env(safe-area-inset-bottom));
         }
         aside {
           padding-inline: 20px;

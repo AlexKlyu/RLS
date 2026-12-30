@@ -259,7 +259,8 @@
             #readouts { gap: 8px 26px; }
             #readouts dd { font-size: 32px; }
         }
-        /* Телефон: прокручивается вся страница, сцена остаётся сверху.
+        /* Телефон: прокручивается вся страница. Сцена уезжает вверх вместе с ней,
+           от неё остаётся полоса в 28% экрана с кнопками, чтобы не закрывать настройки.
            Показания стоят над сценой, а не поверх траекторий.
            svh, а не dvh: сцена не прыгает, когда Safari прячет адресную строку. */
         @media (max-width: 760px) and (orientation: portrait) {
@@ -267,10 +268,10 @@
             body, body.wide { display: block; overflow: visible; }
             body.wide { background: var(--ink); }
             #stage {
-                position: sticky; top: 0; z-index: 1; height: 62vh; height: 62svh;
+                position: sticky; top: -34vh; top: -34svh; z-index: 1; height: 62vh; height: 62svh;
                 display: flex; flex-direction: column;
             }
-            body.wide #stage { height: 100vh; height: 100svh; }
+            body.wide #stage { top: 0; height: 100vh; height: 100svh; }
             #info {
                 position: relative; inset: auto; z-index: 1; order: -1; flex: none;
                 /* Высота на две строки: третья ложится на сцену, и камера не сбивается */
@@ -736,10 +737,7 @@
                 if (LANGS.includes(fromLink)) { remember(fromLink); return fromLink; }
                 const saved = attempt(() => localStorage.getItem(STORAGE_KEY));
                 if (LANGS.includes(saved)) return saved;
-                for (const tag of navigator.languages || [navigator.language || '']) {
-                    const code = String(tag).slice(0, 2).toLowerCase();
-                    if (LANGS.includes(code)) return code;
-                }
+                // Русский сам открывается только в России, в остальных странах английский
                 const zone = attempt(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
                 return RU_ZONES.test(zone || '') ? 'ru' : 'en';
             }

@@ -64,19 +64,14 @@
 
     <script>
         // Язык выбирается до отрисовки страницы: ?lang=, затем прошлый выбор
-        // (общий с главной, симулятором CR3BP и «Миллионом кораблей»), затем язык браузера, затем часовой пояс.
+        // (общий с главной, симулятором CR3BP и «Миллионом кораблей»), затем страна.
+        // Русский сам открывается только в России (по часовому поясу), в остальных странах английский.
         (function () {
             const attempt = f => { try { return f(); } catch (e) { return null; } };
             const ok = l => l === 'ru' || l === 'en';
             let lang = attempt(() => new URL(location.href).searchParams.get('lang'));
             if (!ok(lang)) lang = attempt(() => localStorage.getItem('cr3bp_lang'));
             if (!ok(lang)) lang = attempt(() => localStorage.getItem('ships-lang'));
-            if (!ok(lang)) {
-                for (const tag of navigator.languages || [navigator.language || '']) {
-                    const code = String(tag).slice(0, 2).toLowerCase();
-                    if (ok(code)) { lang = code; break; }
-                }
-            }
             if (!ok(lang)) {
                 const zone = attempt(() => Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
                 lang = /^(Europe\/(Moscow|Kaliningrad|Samara|Saratov|Volgograd|Astrakhan|Ulyanovsk|Kirov)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Novokuznetsk|Barnaul|Tomsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Ust-Nera|Vladivostok|Srednekolymsk|Magadan|Sakhalin|Kamchatka|Anadyr))$/.test(zone) ? 'ru' : 'en';
