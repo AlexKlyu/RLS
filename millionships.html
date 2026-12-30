@@ -491,8 +491,8 @@
         }
       }
       @media (max-width: 760px) {
-        /* Прокручивается вся страница. Карта уезжает вверх вместе с ней,
-           от неё остаётся полоса в 28% экрана с кнопками, чтобы не закрывать текст.
+        /* Прокручивается вся страница. Карта уезжает вверх целиком,
+           на экране остаётся только панель с кнопками высотой 64px под ней.
            svh, а не dvh: карта не пересчитывается, когда Safari прячет адресную строку. */
         html,
         body:not(.tour) {
@@ -508,11 +508,14 @@
         }
         body:not(.tour) #map {
           position: sticky;
-          top: -28vh;
-          top: -28svh;
+          top: calc(64px - 60vh);
+          top: calc(64px - 60svh);
           z-index: 1;
-          height: 56vh;
-          height: 56svh;
+          height: 60vh;
+          height: 60svh;
+        }
+        body:not(.tour) #map canvas {
+          height: calc(100% - 64px);
         }
         aside {
           height: auto;
@@ -526,7 +529,10 @@
           left: 0;
           right: 0;
           bottom: 0;
-          padding: 16px 20px;
+          height: 64px;
+          padding: 8px 20px;
+          background: var(--paper);
+          border-bottom: 2px solid var(--line);
           flex-wrap: nowrap;
           overflow-x: auto;
           pointer-events: auto;
@@ -534,6 +540,9 @@
         }
         #tools button {
           flex: none;
+        }
+        #map #tools button:not(.main-action, [aria-pressed='true']) {
+          background: var(--button);
         }
         #zoom {
           top: 16px;
@@ -3722,6 +3731,19 @@ void main() {
         };
 
         byId('dive').onclick = diveIntoChaos;
+
+        // На телефоне карта могла уехать вверх. Кнопки, которые показывают на ней
+        // новое место, возвращают к ней. На компьютере страница не прокручивается.
+        for (const id of ['dive', 'systems', 'places', 'mode-start', 'mode-section']) {
+          byId(id).addEventListener('click', (event) => {
+            if (event.target.closest('button')) {
+              window.scrollTo({
+                top: 0,
+                behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
+              });
+            }
+          });
+        }
         byId('back').onclick = () => {
           const previous = viewHistory.pop();
 
