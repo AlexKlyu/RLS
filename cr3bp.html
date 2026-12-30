@@ -259,21 +259,19 @@
             #readouts { gap: 8px 26px; }
             #readouts dd { font-size: 32px; }
         }
-        /* Телефон: прокручивается вся страница. Сцена уезжает вверх вместе с ней,
-           от неё остаётся полоса в 28% экрана с кнопками, чтобы не закрывать настройки.
+        /* Телефон: прокручивается вся страница. Картинка уезжает вверх,
+           а показания и кнопки под ними остаются на экране.
+           Поэтому #stage здесь не блок: его части прилипают к верху по отдельности.
            Показания стоят над сценой, а не поверх траекторий.
            svh, а не dvh: сцена не прыгает, когда Safari прячет адресную строку. */
         @media (max-width: 760px) and (orientation: portrait) {
             html, body { height: auto; }
-            body, body.wide { display: block; overflow: visible; }
-            body.wide { background: var(--ink); }
-            #stage {
-                position: sticky; top: -34vh; top: -34svh; z-index: 1; height: 62vh; height: 62svh;
-                display: flex; flex-direction: column;
-            }
-            body.wide #stage { top: 0; height: 100vh; height: 100svh; }
+            body, body.wide { display: flex; flex-direction: column; overflow: visible; }
+            body.wide { background: var(--ink); height: 100vh; height: 100svh; }
+            #stage { display: contents; }
             #info {
-                position: relative; inset: auto; z-index: 1; order: -1; flex: none;
+                position: sticky; inset: 0 auto auto; z-index: 2; order: -3; flex: none;
+                width: 100%; background: var(--ink);
                 /* Высота на две строки: третья ложится на сцену, и камера не сбивается */
                 height: 110px; padding: 12px 20px 0;
                 display: grid; grid-template-columns: 30fr 36fr 34fr; align-content: start;
@@ -289,9 +287,16 @@
             #infoCrash {
                 grid-column: 1 / -1; margin: 6px 0 0; padding: 8px 16px;
             }
-            #container { position: relative; inset: auto; flex: 1; }
+            #container {
+                position: relative; inset: auto; order: -2; flex: none; background: var(--ink);
+                height: calc(62vh - 178px); height: calc(62svh - 178px);
+            }
+            body.wide #container { flex: 1; }
             #container canvas { position: absolute; }
-            #playback { position: static; flex: none; padding: 8px 16px 12px; }
+            #playback {
+                position: sticky; inset: 110px auto auto; z-index: 3; order: -1; flex: none;
+                width: 100%; height: 68px; padding: 8px 16px 12px; background: var(--ink);
+            }
             #playback #play-pause { min-width: 96px; padding-inline: 12px; }
             #timeline { margin: 0 6px; }
             #controls {
